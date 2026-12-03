@@ -29,7 +29,7 @@
                     "caption": "Schrift",
                     "options": [
                         {
-                            "caption": "Poppins aus webfront/user/fonts (eingebettet)",
+                            "caption": "Poppins aus webfront/user/fonts",
                             "value": "lokal"
                         },
                         {

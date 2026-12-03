@@ -20,10 +20,9 @@ Umgesetzt nach den Wünschen vom 03.12.2026 (Ordner `Wuensche`):
 - Symcon **ab 7.1** (HTML-SDK der Kachel-Visualisierung)
 - Kachel-Visualisierung. Das klassische WebFront zeigt die Kachel nicht.
 - Archive Control (für den Verlauf im Popup; ohne Archiv zeigt die Hauptansicht nur die letzte Stunde)
-- Schrift Poppins unter `webfront/user/fonts/` (wie beim Maschinenmonitor):
+- Schrift Poppins unter `webfront/user/fonts/` (wie beim Maschinenmonitor / KompressorMonitor):
   `Poppins-Regular`, `Poppins-SemiBold`, `Poppins-Bold` als `.woff2`, `.woff` oder `.ttf`.
-  Die Schrift wird einmal mit der Kachel eingebettet. **Empfehlung: `.woff2`**, damit die Kachel beim
-  Öffnen klein bleibt (mit `.ttf` etwa 0,7 MB, mit `.woff2` deutlich weniger).
+  Die Kachel verweist auf `/user/fonts/…`, der Browser lädt die Dateien einmal und hält sie im Cache.
 
 ## 2. Installation
 
@@ -166,5 +165,6 @@ Datenmenge je Update und Archiv-Einträge pro Minute.
 
 | Version | Änderung |
 |---|---|
-| 1.0.1 | Platz für Kachelname und ↗ der Visualisierung, eigener Titel optional; eigene Aufrufe nicht mehr in „Aktivste Skripte“; Skripttext lesbar benannt; Schrift wird zwischengespeichert statt bei jedem Öffnen neu eingelesen; „1 Kern“ statt „1 Kerne“ |
+| 1.0.2 | Schrift wieder als Verweis auf `/user/fonts/` (wie KompressorMonitor) statt eingebettet: behebt den als Text angezeigten Schrift-Code, Kachel beim Öffnen ca. 60 KB statt ca. 470 KB; Abstand oben aus dem Formular gilt sofort |
+| 1.0.1 | Platz für Kachelname und ↗ der Visualisierung, eigener Titel optional; eigene Aufrufe nicht mehr in „Aktivste Skripte“; Skripttext lesbar benannt; „1 Kern“ statt „1 Kerne“ |
 | 1.0.0 | erste Version nach den Wünschen 0–3 |

@@ -178,11 +178,7 @@ class SystemDashboard extends IPSModule
             $this->SetMode(true);
         }
 
-        $font = $this->GetBuffer('FontCss');
-        if ($font === '') {
-            $font = $this->FontCss();
-            $this->SetBuffer('FontCss', $font !== '' ? $font : ' ');
-        }
+        $font = $this->FontCss();
         $kopf = '<style>:root{--top:' . max(0, $this->ReadPropertyInteger('TopOffset')) . 'px}</style>';
         $html = (string) @file_get_contents(__DIR__ . '/module.html');
         $init = [
@@ -331,7 +327,6 @@ class SystemDashboard extends IPSModule
 
         $s = $this->DetectStatic();
         $this->SetBuffer('Static', json_encode($s));
-        $this->SetBuffer('FontCss', '');   // Schrift bei der nächsten Kachel neu einlesen
 
         $this->MaintainSeries($s);
         $this->SlowCheck();
@@ -1142,31 +1137,33 @@ class SystemDashboard extends IPSModule
         return $found;
     }
 
-    /** Schrift einmal mit der Kachel ausliefern (eingebettet), damit nichts nachlädt */
+    /**
+     * Schrift wie beim KompressorMonitor: Verweis auf webfront/user/fonts (URL /user/fonts/).
+     * Der Browser lädt die Dateien einmal und hält sie im Cache; die Kachel selbst bleibt klein.
+     */
     private function FontCss(): string
     {
         $mode = $this->ReadPropertyString('Font');
         if ($mode === 'google') {
-            return "<style>@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');</style>";
+            return "<style>@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');</style>";
         }
         if ($mode !== 'lokal') {
             return '';
         }
         $s = json_decode($this->GetBuffer('Static'), true);
-        $dir = $s['fontDir'] ?? '';
         $files = $s['fonts'] ?? [];
-        $mime = ['woff2' => 'font/woff2', 'woff' => 'font/woff', 'ttf' => 'font/ttf'];
-        $fmt = ['woff2' => 'woff2', 'woff' => 'woff', 'ttf' => 'truetype'];
+        if (!$files) {
+            return '';
+        }
+        $fmt = ['ttf' => 'truetype', 'woff2' => 'woff2', 'woff' => 'woff'];
         $css = '';
         foreach ($files as $weight => $file) {
-            $data = @file_get_contents($dir . $file);
-            if ($data === false) {
-                continue;
-            }
             $ext = strtolower(pathinfo($file, PATHINFO_EXTENSION));
+            $base = pathinfo($file, PATHINFO_FILENAME);
             $css .= "@font-face{font-family:'Poppins';font-style:normal;font-weight:$weight;font-display:block;"
-                . 'src:url(data:' . $mime[$ext] . ';base64,' . base64_encode($data) . ") format('" . $fmt[$ext] . "');}\n";
+                . "src:local('" . str_replace('-', ' ', $base) . "'),local('$base'),"
+                . "url('/user/fonts/" . rawurlencode($file) . "') format('" . $fmt[$ext] . "');}\n";
         }
-        return $css !== '' ? '<style>' . $css . '</style>' : '';
+        return '<style>' . $css . '</style>';
     }
 }
