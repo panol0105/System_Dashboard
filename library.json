@@ -1,0 +1,12 @@
+{
+    "id": "{C0678576-D18A-4AAF-872D-85642CC0EC90}",
+    "author": "Energiemonitoring",
+    "name": "SystemDashboard",
+    "url": "",
+    "compatibility": {
+        "version": "7.1"
+    },
+    "version": "1.0.0",
+    "build": 1,
+    "date": 1796252400
+}

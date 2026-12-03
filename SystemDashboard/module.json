@@ -1,0 +1,15 @@
+{
+    "id": "{584BD6A7-42B0-40D4-A72D-081C4AFB6038}",
+    "name": "SystemDashboard",
+    "type": 3,
+    "vendor": "Symcon",
+    "aliases": [
+        "System-Dashboard",
+        "Systemlast"
+    ],
+    "parentRequirements": [],
+    "childRequirements": [],
+    "implemented": [],
+    "prefix": "SYSD",
+    "url": ""
+}

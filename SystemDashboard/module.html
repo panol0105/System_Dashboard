@@ -1,0 +1,881 @@
+<!--%%FONT%%-->
+<style>
+html, body { margin: 0; padding: 0; background: rgb(240,240,240); height: 100%; }
+body { overflow: auto; }
+.sd {
+    font-family: 'Poppins', Arial, sans-serif; color: #54575A; background: rgb(240,240,240);
+    padding: 14px 18px 8px; box-sizing: border-box; font-size: 13px; line-height: 1.35;
+    display: flex; flex-direction: column; gap: 12px; min-height: 100%;
+}
+.sd * { box-sizing: border-box; font-family: inherit; }
+
+/* Kopf */
+.sd-head { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.sd-title { font-size: 24px; font-weight: 700; white-space: nowrap; }
+.sd-info { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sd-right { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sd-stand { font-size: 12px; margin-right: 6px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sd-pill { display: inline-flex; align-items: center; border-radius: 999px; padding: 6px 12px; font-weight: 600; font-size: 12px; white-space: nowrap; }
+.sd-pill.good  { background: #dcfce7; color: #166534; }
+.sd-pill.muted { background: #e2e8f0; color: #54575A; }
+.sd-pill.warn  { background: #fef3c7; color: #92400e; }
+.sd-pill.blue  { background: #dbeafe; color: #1d4ed8; }
+.sd-pill.bad   { background: #fee2e2; color: #b91c1c; }
+.sd-live { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #16a34a; margin-right: 6px; box-shadow: 0 0 0 3px rgba(22,163,74,.18); }
+
+/* Raster */
+.sd-grid { display: grid; gap: 12px; grid-template-columns: repeat(4, minmax(0, 1fr)) 340px;
+    grid-template-areas: "cpu ram disk ips msgs" "chart chart sys scr msgs"; }
+#k-cpu { grid-area: cpu; } #k-ram { grid-area: ram; } #k-disk { grid-area: disk; } #k-ips { grid-area: ips; }
+#k-msgs { grid-area: msgs; } #k-chart { grid-area: chart; } #k-sys { grid-area: sys; } #k-scr { grid-area: scr; }
+@media (max-width: 1400px) { .sd-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-areas: "cpu ram disk" "ips msgs msgs" "chart chart chart" "sys scr scr"; } }
+@media (max-width: 900px)  { .sd-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "cpu ram" "disk ips" "msgs msgs" "chart chart" "sys scr"; } }
+@media (max-width: 600px)  { .sd-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "msgs" "cpu" "ram" "disk" "ips" "chart" "sys" "scr"; } }
+
+/* Karten */
+.sd-card { position: relative; background: #fff; border: 1px solid #e1e8f0; border-radius: 14px; padding: 14px 16px;
+    box-shadow: 0 2px 8px rgba(15,23,42,.035); min-width: 0; display: flex; flex-direction: column; }
+.sd-card.klick { cursor: pointer; }
+.sd-card.klick:hover { box-shadow: inset 0 0 0 2px rgba(37,99,235,.28), 0 2px 8px rgba(15,23,42,.035); background: #fbfdff; }
+.sd-h { font-size: 13px; font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; gap: 8px; white-space: nowrap; }
+.sd-h span { font-weight: 400; overflow: hidden; text-overflow: ellipsis; }
+.sd-zoom { font-weight: 400; opacity: .55; margin-left: 6px; }
+.sd-label { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sd-big { font-size: 46px; font-weight: 700; line-height: 1.05; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sd-big small { font-size: 20px; font-weight: 600; margin-left: 6px; }
+.sd-bigsub { font-size: 12px; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sd-hostline { font-size: 12px; margin-top: 6px; padding: 5px 9px; background: #f8fafc; border-radius: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sd-hostline b { font-weight: 600; }
+.sd-sbar { display: flex; height: 8px; border-radius: 999px; overflow: hidden; background: #e2e8f0; margin: 8px 0 2px; }
+.sd-sbar div { height: 100%; border-radius: 999px; transition: width .4s ease; }
+.sd-pair { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 12px; margin-top: auto; padding-top: 14px; }
+.sd-pair > div { border-top: 1px solid #e2e8f0; padding-top: 6px; min-width: 0; }
+.sd-num { font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sd-num small { font-size: 12px; font-weight: 600; margin-left: 4px; }
+.sd-cores { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 14px; margin-top: auto; padding-top: 12px; }
+.sd-core { display: grid; grid-template-columns: 44px minmax(0, 1fr) 36px; align-items: center; gap: 6px; font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.sd-core .sd-sbar { height: 6px; margin: 0; }
+.sd-core b { font-weight: 600; text-align: right; }
+.sd-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; flex: 1; }
+.sd-tile { background: #f8fafc; border-radius: 10px; padding: 8px 12px; min-width: 0; display: flex; flex-direction: column; justify-content: center; overflow: hidden; }
+.sd-tile.key { background: #eef4fb; }
+.sd-tl { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sd-tv { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.25; }
+.sd-tv small { font-size: 13px; font-weight: 600; margin-left: 5px; }
+.sd-tile.key .sd-tv { font-size: 28px; }
+.sd-ts { font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sd-chartbox { flex: 1; min-height: 150px; position: relative; }
+.sd-chartbox svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sd-axis { display: flex; justify-content: space-between; font-size: 11px; margin-top: 2px; }
+.sd-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 11.5px; margin-top: 6px; white-space: nowrap; }
+.sd-legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 5px; }
+.sd-empty { flex: 1; display: flex; align-items: center; justify-content: center; font-size: 12px; background: #f8fafc; border-radius: 10px; min-height: 150px; }
+.sd-table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; table-layout: fixed; }
+.sd-table th { text-align: right; font-weight: 600; background: #e8eef5; padding: 5px 6px; white-space: nowrap; font-size: 11.5px; }
+.sd-table td { text-align: right; padding: 5px 6px; border-top: 1px solid #edf1f5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sd-table th.l, .sd-table td.l { text-align: left; }
+.sd-table td.em { font-weight: 600; }
+.sd-table td.na { color: #b6bcc3; }
+.sd-mlist { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+.sd-m { display: grid; grid-template-columns: 10px minmax(0, 1fr); gap: 1px 8px; padding: 7px 10px; border-radius: 9px; background: #f8fafc; font-size: 12px; line-height: 1.3; }
+.sd-m i { width: 9px; height: 9px; border-radius: 50%; margin-top: 4px; background: #94a3b8; }
+.sd-m.error { background: #fef2f2; } .sd-m.error i { background: #dc2626; }
+.sd-m.warn { background: #fffbeb; } .sd-m.warn i { background: #d97706; }
+.sd-m.info i { background: #2563eb; }
+.sd-m b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sd-m small { grid-column: 2; font-size: 11px; opacity: .8; }
+.sd-mok { padding: 10px; border-radius: 9px; background: #f0fdf4; color: #166534; font-weight: 600; font-size: 13px; }
+.sd-mlog { border-top: 1px solid #e2e8f0; margin-top: auto; padding-top: 8px; font-size: 11.5px; }
+.sd-mlog div { display: flex; justify-content: space-between; padding: 2px 0; font-variant-numeric: tabular-nums; }
+.sd-mlog b { font-weight: 600; } .sd-mlog .k { color: #dc2626; }
+.sd-foot { font-size: 11px; }
+.sd-wait { padding: 40px; text-align: center; font-size: 14px; }
+
+/* Popup */
+.kc-pop { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center;
+    font-family: 'Poppins', Arial, sans-serif; color: #54575A; font-size: 14px; line-height: 1.4; }
+.kc-pop[hidden] { display: none; }
+.kc-pop * { box-sizing: border-box; font-family: inherit; }
+.kc-pop-bg { position: absolute; inset: 0; background: rgba(30,41,59,.45); cursor: pointer; }
+.kc-pop-box { position: relative; background: #fff; border-radius: 16px; width: min(1560px, 96vw); max-height: 94vh; overflow: auto;
+    padding: 0 24px 22px; box-shadow: 0 20px 60px rgba(15,23,42,.25); }
+.kc-pop-head { display: flex; align-items: center; gap: 12px; flex-wrap: nowrap; position: sticky; top: 0; background: #fff;
+    padding: 16px 0 10px; z-index: 5; border-bottom: 1px solid #edf1f5; margin-bottom: 12px; }
+.kc-pop-head > div:first-child { min-width: 0; flex: 0 1 auto; }
+.kc-pop-title { font-size: 20px; font-weight: 700; }
+.kc-pop-sub { font-size: 13px; }
+.kc-pop-x { margin-left: auto; cursor: pointer; font-size: 24px; line-height: 1; width: 38px; height: 38px; border-radius: 50%;
+    background: #f1f5f9; display: flex; align-items: center; justify-content: center; flex: none; }
+.kc-pop-x:hover { background: #e2e8f0; }
+.kc-rng { display: flex; gap: 6px; margin: 2px 0 6px; align-items: center; flex-wrap: wrap; }
+.kc-rng button { cursor: pointer; border: 0; padding: 5px 14px; border-radius: 999px; background: #f1f5f9; font-size: 13px; font-weight: 600; color: #54575A; }
+.kc-rng button.on { background: #2563eb; color: #fff; }
+.kc-rng em { font-style: normal; font-size: 12px; margin-left: 10px; }
+.kc-psec { font-weight: 700; font-size: 15px; margin: 16px 0 4px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.kc-psec span { font-weight: 400; font-size: 12px; }
+.kc-psec .mm { margin-left: auto; display: flex; gap: 6px; }
+.kc-psec .mm b { font-weight: 600; font-size: 12px; background: #f8fafc; border-radius: 999px; padding: 2px 10px; font-variant-numeric: tabular-nums; }
+.kc-pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 10px; }
+.kc-pv { background: #f8fafc; border-radius: 10px; padding: 8px 12px; min-width: 0; }
+.kc-pv.key { background: #eef4fb; }
+.kc-pv span { font-size: 12px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kc-pv b { font-size: 21px; display: block; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kc-pv b small { font-size: 12px; font-weight: 600; margin-left: 4px; }
+.kc-pv em { font-style: normal; font-size: 11.5px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kc-plegend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; margin: 2px 0; }
+.kc-plegend i { display: inline-block; width: 14px; height: 4px; border-radius: 2px; vertical-align: middle; margin-right: 5px; }
+.kc-plegend i.band { height: 10px; opacity: .35; }
+.kc-plegend i.dash { background: repeating-linear-gradient(90deg, #94a3b8 0 4px, transparent 4px 7px) !important; }
+.kc-chart { position: relative; min-height: 60px; touch-action: pan-y; }
+.kc-chart svg { display: block; width: 100%; }
+.kc-chart svg text { font-family: 'Poppins', Arial, sans-serif; fill: #6b7280; font-size: 12px; }
+.kc-vline { position: absolute; top: 8px; width: 1px; background: #2563eb; pointer-events: none; display: none; }
+.kc-tip { position: absolute; top: 8px; background: #fff; border: 1px solid #e1e8f0; border-radius: 10px; padding: 8px 12px;
+    box-shadow: 0 8px 24px rgba(15,23,42,.12); font-size: 12px; min-width: 250px; z-index: 4; pointer-events: none; display: none; }
+.kc-tip h4 { margin: 0 0 4px; font-size: 13px; }
+.kc-tip div { display: flex; justify-content: space-between; gap: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.kc-tip div span i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
+.kc-tip div b { font-weight: 600; }
+.kc-na { background: #f8fafc; border-radius: 10px; padding: 10px 14px; font-size: 12.5px; }
+.kc-cols2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px 22px; }
+@media (max-width: 900px) { .kc-cols2 { grid-template-columns: minmax(0, 1fr); } .kc-pop-box { padding: 0 12px 14px; } }
+.kc-ptable { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.kc-ptable th { background: #e8eef5; font-weight: 600; text-align: right; padding: 6px 8px; white-space: nowrap; }
+.kc-ptable td { border-top: 1px solid #edf1f5; text-align: right; padding: 5px 8px; white-space: nowrap; }
+.kc-ptable th.l, .kc-ptable td.l { text-align: left; white-space: normal; }
+.kc-ptable .muted { color: #9aa3ad; }
+.kc-note { font-size: 12px; margin-top: 8px; }
+</style>
+
+<div class="sd" id="sd">
+    <header class="sd-head" id="k-head"></header>
+    <div class="sd-grid">
+        <section class="sd-card klick" id="k-cpu" data-karte="cpu"></section>
+        <section class="sd-card klick" id="k-ram" data-karte="ram"></section>
+        <section class="sd-card klick" id="k-disk" data-karte="disk"></section>
+        <section class="sd-card klick" id="k-ips" data-karte="ips"></section>
+        <section class="sd-card" id="k-msgs"></section>
+        <section class="sd-card klick" id="k-chart" data-karte="verlauf"></section>
+        <section class="sd-card" id="k-sys"></section>
+        <section class="sd-card" id="k-scr"></section>
+    </div>
+    <footer class="sd-foot" id="k-foot"></footer>
+</div>
+
+<div class="kc-pop" id="pop" hidden>
+    <div class="kc-pop-bg" data-close="1"></div>
+    <div class="kc-pop-box" id="pop-box">
+        <div class="kc-pop-head" id="pop-head"></div>
+        <div class="kc-rng" id="pop-rng"></div>
+        <div id="pop-kz"></div>
+        <div id="pop-charts"></div>
+    </div>
+</div>
+
+<script>
+(function () {
+    'use strict';
+
+    var INIT = /*%%INIT%%*/null;
+
+    var S = null;          // aktueller Zustand vom Modul
+    var H = [];            // Verlauf der letzten Stunde [t, cpu, ram, symconCpu]
+    var POP = null;        // offenes Popup
+    var REQ = 0;
+    var CACHE = {};        // zuletzt gesetztes HTML je Element
+
+    var BLAU = '#2563eb', TUERKIS = '#0d9488', ORANGE = '#d97706', LILA = '#7c3aed', GRAU = '#94a3b8', GRUEN = '#16a34a', SCHIEFER = '#475569', ROT = '#dc2626';
+    var TAGE = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+
+    // ---------------------------------------------------------------
+    // Hilfsfunktionen
+    // ---------------------------------------------------------------
+    function $(id) { return document.getElementById(id); }
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    function nf(v, d) {
+        if (v == null || isNaN(v)) { return '–'; }
+        d = d || 0;
+        return Number(v).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
+    }
+    function farbe(p) { return p < 60 ? GRUEN : (p < 85 ? ORANGE : ROT); }
+    function groesse(b) {
+        if (b == null || isNaN(b)) { return ['–', '']; }
+        return b >= 1073741824 ? [nf(b / 1073741824, 1), 'GB'] : [nf(b / 1048576), 'MB'];
+    }
+    function dauer(sek) {
+        if (sek == null) { return '–'; }
+        var t = Math.floor(sek / 86400), h = Math.floor(sek % 86400 / 3600), m = Math.floor(sek % 3600 / 60);
+        if (t > 0) { return t + ' T ' + h + ' Std'; }
+        if (h > 0) { return h + ' Std ' + m + ' Min'; }
+        return m + ' Min';
+    }
+    function zwei(n) { return (n < 10 ? '0' : '') + n; }
+    function datum(ts, mitTag) {
+        var d = new Date(ts * 1000);
+        return (mitTag ? TAGE[d.getDay()] + ' ' : '') + zwei(d.getDate()) + '.' + zwei(d.getMonth() + 1) + '.';
+    }
+    function uhr(ts, sek) {
+        var d = new Date(ts * 1000);
+        return zwei(d.getHours()) + ':' + zwei(d.getMinutes()) + (sek ? ':' + zwei(d.getSeconds()) : '');
+    }
+    function zahl(v, u) { return v + (u ? '<small>' + esc(u) + '</small>' : ''); }
+    function balken(p) {
+        var w = p == null ? 0 : Math.max(0, Math.min(100, p));
+        return '<div class="sd-sbar"><div style="width:' + w.toFixed(1) + '%;background:' + farbe(w) + '"></div></div>';
+    }
+    function paar(l, g) { return '<div><div class="sd-label">' + esc(l) + '</div><div class="sd-num">' + zahl(g[0], g[1]) + '</div></div>'; }
+    function kachel(l, v, u, sub, key, f) {
+        return '<div class="sd-tile' + (key ? ' key' : '') + '"><div class="sd-tl">' + esc(l) + '</div><div class="sd-tv"' +
+            (f ? ' style="color:' + f + '"' : '') + '>' + zahl(v, u) + '</div><div class="sd-ts">' + esc(sub) + '</div></div>';
+    }
+    function kopf(titel, info, zoom) {
+        return '<div class="sd-h">' + esc(titel) + '<span>' + esc(info) + (zoom ? ' <span class="sd-zoom">⤢</span>' : '') + '</span></div>';
+    }
+    function pv(l, v, u, sub, key, f) {
+        return '<div class="kc-pv' + (key ? ' key' : '') + '"><span>' + esc(l) + '</span><b' + (f ? ' style="color:' + f + '"' : '') + '>' +
+            zahl(v, u) + '</b>' + (sub ? '<em>' + esc(sub) + '</em>' : '') + '</div>';
+    }
+    function setze(id, html) {
+        if (CACHE[id] === html) { return; }
+        CACHE[id] = html;
+        var el = $(id);
+        if (el) { el.innerHTML = html; }
+    }
+
+    // ---------------------------------------------------------------
+    // Nachrichten vom Modul (HTML-SDK)
+    // ---------------------------------------------------------------
+    window.handleMessage = function (data) {
+        var m = data;
+        if (typeof m === 'string') {
+            try { m = JSON.parse(m); } catch (e) { return; }
+        }
+        if (!m || !m.typ) { return; }
+        if (m.typ === 'full') {
+            if (m.state) { S = m.state; }
+            H = m.hist || [];
+            alles();
+        } else if (m.typ === 'live') {
+            if (!S) { sende('Sichtbar', 'init'); return; }   // ohne Grunddaten erst alles anfordern
+            for (var k in m.state) { if (Object.prototype.hasOwnProperty.call(m.state, k)) { S[k] = m.state[k]; } }
+            if (m.punkt) {
+                if (!H.length || H[H.length - 1][0] !== m.punkt[0]) { H.push(m.punkt); }
+                var g = m.punkt[0] - 3600;
+                while (H.length && H[0][0] < g) { H.shift(); }
+            }
+            alles();
+        } else if (m.typ === 'verlauf') {
+            if (POP && m.req === POP.req) {
+                POP.data = m;
+                popCharts();
+            }
+        }
+    };
+
+    function sende(ident, wert) {
+        try {
+            if (typeof window.requestAction === 'function') { window.requestAction(ident, wert); return true; }
+        } catch (e) { }
+        return false;
+    }
+
+    // ---------------------------------------------------------------
+    // Hauptansicht
+    // ---------------------------------------------------------------
+    function alles() {
+        if (!S) {
+            setze('k-head', '<div class="sd-title">System</div><div class="sd-info">Werte werden geladen …</div>');
+            return;
+        }
+        rKopf(); rCpu(); rRam(); rDisk(); rIps(); rMsgs(); rChart(); rSys(); rScr(); rFuss();
+        if (POP) { popKz(); }
+    }
+
+    function rKopf() {
+        var y = S.sys, st = zaehle();
+        var pills = '';
+        pills += S.modus === 'live'
+            ? '<span class="sd-pill good"><span class="sd-live"></span>Live · alle ' + S.takt[0] + ' s</span>'
+            : '<span class="sd-pill muted">Ruhe · 1 × pro Minute</span>';
+        if (st.error) { pills += '<span class="sd-pill bad">' + st.error + (st.error === 1 ? ' Störung' : ' Störungen') + '</span>'; }
+        if (st.warn) { pills += '<span class="sd-pill warn">' + st.warn + (st.warn === 1 ? ' Warnung' : ' Warnungen') + '</span>'; }
+        if (!st.error && !st.warn) { pills += '<span class="sd-pill good">System: OK</span>'; }
+        pills += '<span class="sd-pill blue">Symcon ' + esc(y.version) + '</span>';
+        var d = new Date(S.t * 1000);
+        setze('k-head', '<div class="sd-title">' + esc(S.titel) + '</div>' +
+            '<div class="sd-info">' + esc(y.host) + ' · ' + esc(y.container ? 'Docker-Container' : y.platform) + ' · läuft seit ' + dauer(S.t - y.start) + '</div>' +
+            '<div class="sd-right"><span class="sd-stand">Stand ' + zwei(d.getDate()) + '.' + zwei(d.getMonth() + 1) + '.' + d.getFullYear() + ' ' + uhr(S.t, true) + '</span>' + pills + '</div>');
+    }
+
+    function zaehle() {
+        var z = { error: 0, warn: 0, info: 0 };
+        (S.meld || []).forEach(function (m) { z[m[0]]++; });
+        return z;
+    }
+
+    function rCpu() {
+        var c = S.cpu, html;
+        var load = c.load ? 'Load ' + c.load.map(function (l) { return nf(l, 2); }).join(' / ') : '';
+        if (S.show.c) {
+            var host = [];
+            if (S.show.h) { host.push('Host <b>' + nf(c.h) + ' %</b>'); host.push(c.hCores + ' Kerne'); }
+            if (load) { host.push(load); }
+            if (c.temp != null) { host.push(nf(c.temp, 1) + ' °C'); }
+            html = kopf('Prozessor · Container', c.cLimit ? 'Limit ' + nf(c.cLimit, c.cLimit % 1 ? 1 : 0) + ' Kerne' : 'kein Limit', true) +
+                '<div class="sd-label">Auslastung des Containers</div>' +
+                '<div class="sd-big">' + zahl(nf(c.c), '%') + '</div>' + balken(c.c) +
+                (host.length ? '<div class="sd-hostline">' + host.join(' · ') + '</div>' : '');
+        } else {
+            var sub = ['Ø 60 s'];
+            if (load) { sub.push(load); }
+            if (c.temp != null) { sub.push(nf(c.temp, 1) + ' °C'); }
+            html = kopf('Prozessor · live', c.hCores + ' Kerne', true) +
+                '<div class="sd-label">Auslastung</div>' +
+                '<div class="sd-big">' + zahl(nf(c.h), '%') + '</div>' + balken(c.h) +
+                '<div class="sd-bigsub">' + esc(sub.join(' · ')) + '</div>';
+        }
+        if (c.kerne && c.kerne.length > 1) {
+            html += '<div class="sd-cores">';
+            c.kerne.forEach(function (v, i) {
+                html += '<div class="sd-core"><span>Kern ' + i + '</span>' + balken(v) + '<b>' + nf(v) + ' %</b></div>';
+            });
+            html += '</div>' + (S.show.c ? '<div class="sd-ts" style="font-size:11px;margin-top:4px">Kerne = Host</div>' : '');
+        }
+        setze('k-cpu', html);
+    }
+
+    function rRam() {
+        var r = S.ram, html;
+        if (S.show.c) {
+            var lim = r.cLimit || r.hTotal;
+            html = kopf('Arbeitsspeicher · Container', r.cLimit ? 'Limit ' + groesse(r.cLimit).join(' ') : 'kein Limit', true) +
+                '<div class="sd-label">' + (r.cLimit ? 'Belegt vom Limit' : 'Belegt vom Host-RAM') + '</div>' +
+                '<div class="sd-big">' + zahl(nf(r.cPct), '%') + '</div>' + balken(r.cPct) +
+                (S.show.h ? '<div class="sd-hostline">Host <b>' + nf(r.hPct) + ' %</b> · ' + groesse(r.h).join(' ') + ' von ' + groesse(r.hTotal).join(' ') + ' belegt</div>' : '') +
+                '<div class="sd-pair">' + paar('Container', groesse(r.c)) + paar(r.cLimit ? 'Frei bis Limit' : 'Frei (Host)', groesse(Math.max(0, lim - r.c))) +
+                paar(r.cLimit ? 'Limit' : 'Host gesamt', groesse(lim)) + '</div>';
+        } else {
+            html = kopf('Arbeitsspeicher', groesse(r.hTotal).join(' '), true) +
+                '<div class="sd-label">Belegt</div>' +
+                '<div class="sd-big">' + zahl(nf(r.hPct), '%') + '</div>' + balken(r.hPct) +
+                '<div class="sd-pair">' + paar('Belegt', groesse(r.h)) + paar('Frei', groesse(r.hTotal - r.h)) + paar('Gesamt', groesse(r.hTotal)) + '</div>';
+        }
+        setze('k-ram', html);
+    }
+
+    function rDisk() {
+        var d = S.disk;
+        setze('k-disk', kopf('Datenträger', d.pfad, true) +
+            '<div class="sd-label">Belegt</div>' +
+            '<div class="sd-big">' + zahl(nf(d.pct), '%') + '</div>' + balken(d.pct) +
+            '<div class="sd-pair">' + paar('Frei', groesse(d.frei)) + paar('Gesamt', groesse(d.total)) + paar('Log-Ordner', groesse(d.log)) + '</div>');
+    }
+
+    function rIps() {
+        var p = S.ips, ref = S.show.c ? (S.ram.cLimit || S.ram.hTotal) : S.ram.hTotal;
+        setze('k-ips', kopf('Symcon-Prozess', 'PHP ' + S.sys.php, true) + '<div class="sd-tiles">' +
+            kachel('CPU-Last', nf(p.cpu, 1), '%', p.cpu == null ? 'ab der nächsten Messung' : 'Anteil der CPU', true, p.cpu == null ? '' : farbe(p.cpu)) +
+            kachel('Arbeitsspeicher', groesse(p.ram)[0], groesse(p.ram)[1], ref ? nf(p.ram / ref * 100, 1) + (S.show.c ? ' % des Containers' : ' % vom RAM') : '', true) +
+            kachel('Threads', String(p.thr == null ? '–' : p.thr), '', 'des Prozesses') +
+            kachel('Skript-Threads', p.busy + ' / ' + p.total, '', 'belegt / verfügbar') + '</div>');
+    }
+
+    function rMsgs() {
+        var st = zaehle(), info = [];
+        if (st.error) { info.push(st.error + (st.error === 1 ? ' Störung' : ' Störungen')); }
+        if (st.warn) { info.push(st.warn + (st.warn === 1 ? ' Warnung' : ' Warnungen')); }
+        if (st.info) { info.push(st.info + (st.info === 1 ? ' Hinweis' : ' Hinweise')); }
+        var h = '<div class="sd-mlist">';
+        if (!S.meld.length) {
+            h += '<div class="sd-mok">Keine Meldungen · alles in Ordnung</div>';
+        } else {
+            S.meld.slice(0, 8).forEach(function (m) {
+                h += '<div class="sd-m ' + m[0] + '"><i></i><b title="' + esc(m[1]) + '">' + esc(m[1]) + '</b><small>' + esc(m[2]) + '</small></div>';
+            });
+            if (S.meld.length > 8) { h += '<div class="sd-ts">… und ' + (S.meld.length - 8) + ' weitere</div>'; }
+        }
+        var o = S.obj;
+        h += '</div><div class="sd-mlog">' +
+            '<div><span>Instanzen</span><b>' + nf(o.inst) + (o.instErr ? ' · <span class="k">' + o.instErr + ' Fehler</span>' : '') + '</b></div>' +
+            '<div><span>Skripte</span><b>' + nf(o.skripte) + (o.skriptErr ? ' · <span class="k">' + o.skriptErr + ' fehlerhaft</span>' : '') + '</b></div>' +
+            '<div><span>Variablen</span><b>' + nf(o.vars) + '</b></div>' +
+            '<div><span>Ereignisse</span><b>' + nf(o.events) + '</b></div></div>';
+        setze('k-msgs', kopf('Meldungen', info.join(' · '), false) + h);
+    }
+
+    function rChart() {
+        var info = 'letzte ' + (H.length > 1 ? dauer(Math.max(60, H[H.length - 1][0] - H[0][0])) : '1 Std') + ' · Klick = 24 h / 7 T' + (S.maxRange >= 30 ? ' / 30 T' : '');
+        var html = kopf('Verlauf', info, true);
+        if (H.length < 2) {
+            html += '<div class="sd-empty">Verlauf wird gesammelt …</div>';
+            setze('k-chart', html);
+            return;
+        }
+        var t0 = H[0][0], t1 = H[H.length - 1][0], span = Math.max(1, t1 - t0);
+        var ipsMax = 5;
+        H.forEach(function (p) { if (p[3] != null) { ipsMax = Math.max(ipsMax, Math.ceil(p[3] / 5) * 5); } });
+        function linie(idx, max) {
+            var out = [];
+            H.forEach(function (p) {
+                if (p[idx] == null) { return; }
+                out.push(((p[0] - t0) / span * 1000).toFixed(1) + ',' + (298 - Math.max(0, Math.min(max, p[idx])) / max * 296).toFixed(1));
+            });
+            return out;
+        }
+        var a = linie(1, 100), b = linie(2, 100), c = linie(3, ipsMax);
+        var svg = '<svg viewBox="0 0 1000 300" preserveAspectRatio="none">' +
+            '<line x1="0" y1="150" x2="1000" y2="150" stroke="#e2e8f0" stroke-width="1" vector-effect="non-scaling-stroke"/>' +
+            '<line x1="0" y1="75" x2="1000" y2="75" stroke="#f1f5f9" stroke-width="1" vector-effect="non-scaling-stroke"/>' +
+            '<line x1="0" y1="225" x2="1000" y2="225" stroke="#f1f5f9" stroke-width="1" vector-effect="non-scaling-stroke"/>' +
+            '<line x1="0" y1="0.5" x2="1000" y2="0.5" stroke="#e2e8f0" stroke-width="1" vector-effect="non-scaling-stroke"/>' +
+            '<line x1="0" y1="299.5" x2="1000" y2="299.5" stroke="#cbd5e1" stroke-width="1" vector-effect="non-scaling-stroke"/>';
+        if (a.length > 1) {
+            svg += '<polygon points="' + a[0].split(',')[0] + ',300 ' + a.join(' ') + ' ' + a[a.length - 1].split(',')[0] + ',300" fill="' + BLAU + '" fill-opacity="0.07"/>' +
+                '<polyline points="' + a.join(' ') + '" fill="none" stroke="' + BLAU + '" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>';
+        }
+        if (b.length > 1) { svg += '<polyline points="' + b.join(' ') + '" fill="none" stroke="' + TUERKIS + '" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>'; }
+        if (c.length > 1) { svg += '<polyline points="' + c.join(' ') + '" fill="none" stroke="' + ORANGE + '" stroke-width="1.5" stroke-dasharray="4 3" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>'; }
+        svg += '</svg>';
+        html += '<div class="sd-chartbox">' + svg + '</div>' +
+            '<div class="sd-axis"><span>' + uhr(t0) + '</span><span>' + uhr(Math.round((t0 + t1) / 2)) + '</span><span>' + uhr(t1) + '</span></div>' +
+            '<div class="sd-legend"><span><i style="background:' + BLAU + '"></i>' + (S.show.c ? 'Prozessor Container' : 'Prozessor') + ' 0–100 %</span>' +
+            '<span><i style="background:' + TUERKIS + '"></i>' + (S.show.c ? 'RAM Container' : 'Arbeitsspeicher') + ' 0–100 %</span>' +
+            (c.length > 1 ? '<span><i style="background:' + ORANGE + '"></i>Symcon-CPU 0–' + ipsMax + ' %</span>' : '') + '</div>';
+        setze('k-chart', html);
+    }
+
+    function rSys() {
+        var y = S.sys;
+        var rows = [['Host', y.host], ['Betriebssystem', y.os], ['Plattform', y.container ? 'Docker' + (y.cgroup ? ' · cgroup ' + y.cgroup : '') : y.platform],
+            ['Symcon', y.version], ['PHP', y.php], ['Symcon läuft seit', dauer(S.t - y.start)]];
+        if (y.uptime != null) { rows.push([y.container ? 'Host läuft seit' : 'System läuft seit', dauer(y.uptime)]); }
+        var h = '<table class="sd-table"><colgroup><col style="width:44%"><col></colgroup>';
+        rows.forEach(function (r) { h += '<tr><td class="l">' + esc(r[0]) + '</td><td class="em" title="' + esc(r[1]) + '">' + esc(r[1]) + '</td></tr>'; });
+        setze('k-sys', kopf('System', '', false) + h + '</table>');
+    }
+
+    function rScr() {
+        var h;
+        if (S.top && S.top.liste.length) {
+            h = '<table class="sd-table"><colgroup><col><col style="width:28%"></colgroup><thead><tr><th class="l">Skript</th><th>Anteil</th></tr></thead>';
+            S.top.liste.forEach(function (r) { h += '<tr><td class="l" title="' + esc(r[0]) + '">' + esc(r[0]) + '</td><td class="em">' + nf(r[2], 2) + ' %</td></tr>'; });
+            setze('k-scr', kopf('Aktivste Skripte', nf(S.top.proben) + ' Stichproben', false) + h + '</table>');
+            return;
+        }
+        h = '<table class="sd-table"><colgroup><col><col style="width:28%"></colgroup><thead><tr><th class="l">Skript</th><th>läuft seit</th></tr></thead>';
+        if (!S.laufend.length) { h += '<tr><td class="l na" colspan="2">Im Moment läuft kein anderes Skript.</td></tr>'; }
+        S.laufend.forEach(function (r) { h += '<tr><td class="l" title="' + esc(r[0]) + '">' + esc(r[0]) + '</td><td class="em">' + r[1] + ' s</td></tr>'; });
+        setze('k-scr', kopf('Laufende Skripte', S.ips.busy + ' von ' + S.ips.total + ' Threads', false) + h + '</table>');
+    }
+
+    function rFuss() {
+        setze('k-foot', 'Farben: &lt; 60 % grün · &lt; 85 % gelb · ab 85 % rot' +
+            (S.show.c ? ' · Container = Verbrauch des Symcon-Containers, Host = ganzer Rechner' : ' · Prozessor = Ø der letzten 60 s') +
+            ' · Live alle ' + S.takt[0] + ' s, ohne Zuschauer 1 × pro Minute · Karten mit ⤢ anklicken = Verlauf und Details');
+    }
+
+    // ---------------------------------------------------------------
+    // Popup
+    // ---------------------------------------------------------------
+    var SER = {
+        CPU_Container:  { name: 'Prozessor Container', u: '%', c: BLAU, d: 0 },
+        CPU_Host:       { name: 'Prozessor Host', u: '%', c: GRAU, d: 0 },
+        RAM_Container:  { name: 'RAM Container', u: '%', c: TUERKIS, d: 0 },
+        RAM_Host:       { name: 'RAM Host', u: '%', c: GRAU, d: 0 },
+        Symcon_CPU:     { name: 'Symcon-CPU', u: '%', c: ORANGE, d: 1 },
+        Symcon_RAM:     { name: 'Symcon-RAM', u: 'MB', c: LILA, d: 0 },
+        Skript_Threads: { name: 'Skript-Threads', u: '', c: SCHIEFER, d: 1 },
+        Disk:           { name: 'Datenträger', u: '%', c: GRUEN, d: 1 },
+        Temp:           { name: 'CPU-Temperatur', u: '°C', c: ROT, d: 1 }
+    };
+
+    function abschnitte(karte) {
+        var cont = S.show.c, hat = {};
+        (S.serien || []).forEach(function (i) { hat[i] = true; });
+        var cpu = cont ? [{ id: 'CPU_Container', band: true }, { id: 'CPU_Host', dash: true }] : [{ id: 'CPU_Host', band: true, farbe: BLAU }];
+        var ram = cont ? [{ id: 'RAM_Container', band: true }, { id: 'RAM_Host', dash: true }] : [{ id: 'RAM_Host', band: true, farbe: TUERKIS }];
+        var A = {
+            cpu:   { t: 'Prozessor', sub: '% · Linie = Ø · Fläche = Min bis Max', s: cpu, y: [0, 100] },
+            ram:   { t: 'Arbeitsspeicher', sub: cont ? '% vom Limit bzw. vom Host-RAM' : '% vom RAM', s: ram, y: [0, 100] },
+            ips:   { t: 'Symcon-CPU', sub: '% der verfügbaren CPU', s: [{ id: 'Symcon_CPU', band: true }], y: 'auto' },
+            iram:  { t: 'Symcon-RAM', sub: 'MB', s: [{ id: 'Symcon_RAM', band: true }], y: 'auto' },
+            thr:   { t: 'Skript-Threads', sub: 'belegt von ' + S.ips.total, s: [{ id: 'Skript_Threads', band: true }], y: 'auto' },
+            disk:  { t: 'Datenträger', sub: '% belegt · ' + S.disk.pfad, s: [{ id: 'Disk' }], y: [0, 100] },
+            temp:  { t: 'CPU-Temperatur', sub: '°C', s: [{ id: 'Temp', band: true }], y: 'auto' }
+        };
+        var liste = {
+            verlauf: [['cpu', 1], ['ram', 2], ['ips', 2], ['iram', 2], ['thr', 2], ['disk', 2], ['temp', 2]],
+            cpu: [['cpu', 1], ['temp', 1]],
+            ram: [['ram', 1], ['iram', 1]],
+            disk: [['disk', 1]],
+            ips: [['ips', 1], ['iram', 2], ['thr', 2]]
+        }[karte];
+        var out = [];
+        liste.forEach(function (e) {
+            var a = A[e[0]];
+            a.halb = e[1] === 2;
+            a.s = a.s.filter(function (x) { return hat[x.id]; });
+            if (!a.s.length) {
+                if (e[0] === 'temp') { a.fehlt = S.sys.container ? 'Im Docker-Container nicht verfügbar. Die Kurve erscheint automatisch, sobald Symcon eine Temperatur lesen kann.' : 'Auf diesem System nicht lesbar.'; out.push(a); }
+                return;
+            }
+            out.push(a);
+        });
+        return out;
+    }
+
+    var TITEL = {
+        verlauf: ['Verlauf · alle Werte', 'Maus über ein Diagramm = alle Werte zu diesem Zeitpunkt · Ø, Min und Max je Zeitabschnitt'],
+        cpu: ['Prozessor', 'Auslastung und Verlauf · Maus über das Diagramm = Werte zum Zeitpunkt'],
+        ram: ['Arbeitsspeicher', 'Container, Host und Symcon · Maus über das Diagramm = Werte zum Zeitpunkt'],
+        disk: ['Datenträger', 'Belegung der Symcon-Partition'],
+        ips: ['Symcon-Prozess', 'Werte des Symcon-Prozesses und Verbrauch des Dashboards selbst']
+    };
+
+    function popOpen(karte) {
+        if (!S) { return; }
+        POP = { karte: karte, zr: '24h', req: 0, data: null };
+        $('pop').hidden = false;
+        CACHE['pop-kz'] = null;
+        popHead();
+        popKz();
+        popLaden();
+    }
+
+    function popClose() {
+        POP = null;
+        $('pop').hidden = true;
+        $('pop-charts').innerHTML = '';
+    }
+
+    function popHead() {
+        var t = TITEL[POP.karte];
+        var live = POP.karte === 'ips' ? (S.modus === 'live' ? '<span class="sd-pill good"><span class="sd-live"></span>Live · ' + S.takt[0] + ' s</span>' : '<span class="sd-pill muted">Ruhe</span>') : '';
+        $('pop-head').innerHTML = '<div><div class="kc-pop-title">' + esc(t[0]) + '</div><div class="kc-pop-sub">' + esc(t[1]) + '</div></div>' + live +
+            '<div class="kc-pop-x" data-close="1" title="Schließen">×</div>';
+        var zr = [['24h', '24 h'], ['7d', '7 Tage']];
+        if (S.maxRange >= 30) { zr.push(['30d', '30 Tage']); }
+        var note = { '24h': '24 h = 5-Minuten-Werte', '7d': '7 Tage = Stundenwerte', '30d': '30 Tage = Stundenwerte' }[POP.zr];
+        var seit = '';
+        if (POP.data && POP.data.seit && POP.data.seit > POP.data.start + 7200) {
+            seit = ' · Daten im Archiv seit ' + datum(POP.data.seit, false) + ' ' + uhr(POP.data.seit);
+        }
+        $('pop-rng').innerHTML = zr.map(function (z) {
+            return '<button type="button" data-zr="' + z[0] + '" class="' + (z[0] === POP.zr ? 'on' : '') + '">' + z[1] + '</button>';
+        }).join('') + '<em>' + (S.archiv ? 'Daten aus dem Symcon-Archiv · ' + note + seit : 'Archiv nicht aktiv') + '</em>';
+    }
+
+    function popLaden() {
+        POP.req = ++REQ;
+        POP.data = null;
+        popCharts();
+        if (!sende('Verlauf', JSON.stringify({ req: POP.req, karte: POP.karte, zeitraum: POP.zr }))) {
+            POP.data = { fehler: 'Keine Verbindung zum Modul' };
+            popCharts();
+        }
+    }
+
+    function popKz() {
+        if (!POP) { return; }
+        var k = POP.karte, h = '', c = S.cpu, r = S.ram, d = S.disk, p = S.ips, e = S.eigen;
+        if (k === 'cpu') {
+            h = '<div class="kc-pgrid">';
+            if (S.show.c) {
+                h += pv('Container jetzt', nf(c.c), '%', 'Auslastung des Containers', true, c.c == null ? '' : farbe(c.c));
+                h += pv('CPU-Limit', c.cLimit ? nf(c.cLimit, c.cLimit % 1 ? 1 : 0) : 'kein', c.cLimit ? 'Kerne' : '', c.cLimit ? 'aus der cgroup' : 'Container darf alle Kerne nutzen', true);
+            }
+            if (S.show.h) {
+                h += pv('Host Ø 60 s', nf(c.h), '%', c.hCores + ' Kerne', !S.show.c, c.h == null ? '' : farbe(c.h));
+            }
+            if (c.load) { h += pv('Load 1 / 5 / 15', c.load.map(function (l) { return nf(l, 1); }).join(' / '), '', 'Host'); }
+            h += pv('CPU-Temperatur', c.temp != null ? nf(c.temp, 1) : '–', c.temp != null ? '°C' : '', c.temp != null ? '' : 'nicht lesbar');
+            h += pv('Symcon-CPU', nf(p.cpu, 1), '%', 'der verfügbaren CPU');
+            h += '</div>';
+        } else if (k === 'ram') {
+            var ref = S.show.c ? (r.cLimit || r.hTotal) : r.hTotal;
+            h = '<div class="kc-pgrid">';
+            if (S.show.c) {
+                h += pv('Container jetzt', groesse(r.c)[0], groesse(r.c)[1], nf(r.cPct) + ' % ' + (r.cLimit ? 'vom Limit' : 'vom Host'), true);
+                h += pv('Limit', r.cLimit ? groesse(r.cLimit)[0] : 'kein', r.cLimit ? groesse(r.cLimit)[1] : '', r.cLimit ? 'aus der cgroup' : 'Container darf den ganzen RAM nutzen', true);
+            }
+            if (S.show.h) { h += pv('Host belegt', groesse(r.h)[0], groesse(r.h)[1], nf(r.hPct) + ' % von ' + groesse(r.hTotal).join(' '), !S.show.c); }
+            h += pv('davon Symcon', groesse(p.ram)[0], groesse(p.ram)[1], ref ? nf(p.ram / ref * 100) + (S.show.c ? ' % des Containers' : ' % vom RAM') : '');
+            h += '</div>';
+        } else if (k === 'disk') {
+            h = '<div class="kc-pgrid">' +
+                pv('Belegt', nf(d.pct, 1), '%', '', true, d.pct == null ? '' : farbe(d.pct)) +
+                pv('Frei', groesse(d.frei)[0], groesse(d.frei)[1], '') +
+                pv('Gesamt', groesse(d.total)[0], groesse(d.total)[1], '') +
+                pv('Log-Ordner', groesse(d.log)[0], groesse(d.log)[1], 'Prüfung alle 15 min') +
+                pv('Pfad', '<span style="font-size:14px">' + esc(d.pfad) + '</span>', '', 'Symcon-Verzeichnis') + '</div>';
+        } else if (k === 'ips') {
+            var kern = e.summe / 3600 * 100;
+            h = '<div class="kc-psec">Eigenverbrauch des Dashboards<span>gemessen vom Modul selbst, letzte Stunde</span></div><div class="kc-pgrid">' +
+                pv('Betriebsart', e.modus === 'live' ? 'Live · ' + S.takt[0] + ' s' : 'Ruhe · ' + S.takt[1] + ' s', '', e.modus === 'live' ? 'Kachel ist geöffnet' : 'keine Kachel offen', true, e.modus === 'live' ? '#166534' : '') +
+                pv('Dauer je Messung', nf(e.ms, 1), 'ms', 'Ø · max ' + nf(e.msMax, 1) + ' ms', true) +
+                pv('Messungen', nf(e.n), '', 'davon ' + nf(e.nLive) + ' live, ' + nf(e.n - e.nLive) + ' in Ruhe') +
+                pv('Rechenzeit', nf(e.summe, 2), 's', '≈ ' + nf(kern, 3) + ' % eines Kerns · inkl. ' + nf(e.proben) + ' Stichproben') +
+                pv('Daten je Update', e.bytes ? nf(e.bytes / 1024, 1) : '–', e.bytes ? 'KB' : '', 'an die Kachel') +
+                pv('Archiv-Einträge', nf(e.archiv), '/ min', e.archiv + ' Kurven, je 1 Wert pro Minute') +
+                '</div><div class="kc-cols2"><div>';
+            var plan = [
+                ['CPU und RAM' + (S.show.c ? ' (Container + Host)' : '') + ', Symcon-Prozess', S.takt[0] + ' s', S.takt[1] + ' s', S.show.c ? '/proc, cgroup-Dateien' : '/proc, Sys_GetCPUInfo'],
+                ['Skript-Threads, laufende Skripte', S.takt[0] + ' s', S.takt[1] + ' s', 'IPS_GetScriptThreadList'],
+                ['Stichproben aktivste Skripte', S.topAn ? S.takt[2] + ' s' : 'aus', 'aus', 'eigener Timer'],
+                ['Instanzen mit Fehler', 'sofort', 'sofort', 'Nachricht bei Statuswechsel'],
+                ['Fehlerhafte Skripte, Anzahl Objekte', '15 min', '15 min', 'Listen von Symcon'],
+                ['Datenträger', '60 s', '60 s', 'freier Platz'],
+                ['Log-Ordner', '15 min', '15 min', 'Verzeichnis lesen'],
+                ['Host, Betriebssystem, Versionen', 'beim Start', 'beim Start', 'einmalig'],
+                ['Verlauf im Popup', 'beim Öffnen', '–', 'Archiv, 5 min zwischengespeichert']
+            ];
+            h += '<div class="kc-psec">Messplan<span>was wie oft gemessen wird</span></div><table class="kc-ptable"><tr><th class="l">Wert</th><th>Live</th><th>Ruhe</th><th class="l">Quelle</th></tr>';
+            plan.forEach(function (z) { h += '<tr><td class="l">' + esc(z[0]) + '</td><td>' + z[1] + '</td><td class="' + (z[2] === 'aus' || z[2] === '–' ? 'muted' : '') + '">' + z[2] + '</td><td class="l">' + esc(z[3]) + '</td></tr>'; });
+            h += '</table></div><div><div class="kc-psec">Aktivste Skripte<span>Stichproben alle ' + S.takt[2] + ' s, nur während die Kachel offen ist</span></div>';
+            if (S.top && S.top.liste.length) {
+                h += '<table class="kc-ptable"><tr><th class="l">Skript</th><th>Treffer</th><th>Anteil</th></tr>';
+                S.top.liste.forEach(function (z) { h += '<tr><td class="l">' + esc(z[0]) + '</td><td>' + nf(z[1]) + '</td><td>' + nf(z[2], 2) + ' %</td></tr>'; });
+                h += '</table><div class="kc-note">' + nf(S.top.proben) + ' Stichproben seit ' + datum(S.top.seit, false) + ' ' + uhr(S.top.seit) + ' · Zähler beginnt alle 7 Tage neu</div>';
+            } else {
+                h += '<div class="kc-na">Noch keine Skripte erfasst.</div>';
+            }
+            h += '<div class="kc-psec">Symcon-Prozess jetzt</div><div class="kc-pgrid">' +
+                pv('CPU', nf(p.cpu, 1), '%', '') + pv('RAM', groesse(p.ram)[0], groesse(p.ram)[1], '') +
+                pv('Threads', String(p.thr == null ? '–' : p.thr), '', '') + pv('Skript-Threads', p.busy + ' / ' + p.total, '', '') + '</div></div></div>';
+        }
+        setze('pop-kz', h);
+    }
+
+    // ---------------------------------------------------------------
+    // Diagramme im Popup
+    // ---------------------------------------------------------------
+    function popCharts() {
+        if (!POP) { return; }
+        popHead();
+        var box = $('pop-charts');
+        if (!POP.data) {
+            box.innerHTML = '<div class="kc-psec">Verlauf</div><div class="kc-na">Lade Verlauf …</div>';
+            return;
+        }
+        if (POP.data.fehler) {
+            box.innerHTML = '<div class="kc-psec">Verlauf</div><div class="kc-na">' + esc(POP.data.fehler) + '. Die Hauptansicht zeigt weiterhin die letzte Stunde.</div>';
+            return;
+        }
+        var A = abschnitte(POP.karte);
+        POP.abschnitte = A;
+        var html = '', offen = false;
+        A.forEach(function (a, i) {
+            if (a.halb && !offen) { html += '<div class="kc-cols2">'; offen = true; }
+            if (!a.halb && offen) { html += '</div>'; offen = false; }
+            html += '<div>';
+            var erste = a.s[0], st = erste ? (POP.data.stats || {})[erste.id] : null, inf = erste ? SER[erste.id] : null;
+            html += '<div class="kc-psec">' + esc(a.t) + '<span>' + esc(a.sub) + '</span>' +
+                (st ? '<span class="mm"><b>Min ' + nf(st[0], inf.d) + ' ' + inf.u + '</b><b>Ø ' + nf(st[1], inf.d) + ' ' + inf.u + '</b><b>Max ' + nf(st[2], inf.d) + ' ' + inf.u + '</b></span>' : '') + '</div>';
+            if (a.fehlt) {
+                html += '<div class="kc-na">' + esc(a.fehlt) + '</div></div>';
+                return;
+            }
+            if (a.s.length > 1 || a.s[0].band) {
+                html += '<div class="kc-plegend">';
+                a.s.forEach(function (x) {
+                    var f = x.farbe || SER[x.id].c;
+                    html += '<span><i' + (x.dash ? ' class="dash"' : '') + ' style="background:' + f + '"></i>' + esc(SER[x.id].name.replace(' Host', S.show.c ? ' Host' : '')) + '</span>';
+                    if (x.band) { html += '<span><i class="band" style="background:' + f + '"></i>Min–Max</span>'; }
+                });
+                html += '</div>';
+            }
+            html += '<div class="kc-chart" data-i="' + i + '"><div class="kc-vline"></div><div class="kc-tip"></div></div></div>';
+        });
+        if (offen) { html += '</div>'; }
+        box.innerHTML = html;
+        zeichne();
+    }
+
+    function schritt() { return POP.data.level === 5 ? 300 : 3600; }
+
+    function zeichne() {
+        if (!POP || !POP.data || POP.data.fehler) { return; }
+        var D = POP.data, A = POP.abschnitte;
+        Array.prototype.forEach.call(document.querySelectorAll('#pop-charts .kc-chart'), function (el) {
+            var a = A[+el.getAttribute('data-i')];
+            var W = Math.max(300, Math.round(el.clientWidth)), Hh = a.halb ? 160 : 230;
+            var L = 54, R = 10, T = 8, B = 26, pw = W - L - R, ph = Hh - T - B;
+            var t0 = D.start, t1 = D.ende;
+            // y-Bereich
+            var y0 = 0, y1 = 100;
+            if (a.y === 'auto') {
+                var mx = 0;
+                a.s.forEach(function (x) { (D.serien[x.id] || []).forEach(function (p) { mx = Math.max(mx, x.band ? p[3] : p[1]); }); });
+                y1 = schoen(mx * 1.1);
+            }
+            var ticks = a.y === 'auto' ? [0, y1 / 2, y1] : (a.halb ? [0, 50, 100] : [0, 25, 50, 75, 100]);
+            function X(t) { return L + (t - t0) / (t1 - t0) * pw; }
+            function Y(v) { return T + ph - (Math.max(y0, Math.min(y1, v)) - y0) / (y1 - y0) * ph; }
+            var s = '<svg viewBox="0 0 ' + W + ' ' + Hh + '" width="' + W + '" height="' + Hh + '">';
+            ticks.forEach(function (t) {
+                s += '<line x1="' + L + '" y1="' + Y(t).toFixed(1) + '" x2="' + (W - R) + '" y2="' + Y(t).toFixed(1) + '" stroke="' + (t === y0 ? '#cbd5e1' : '#eef2f6') + '"/>' +
+                    '<text x="' + (L - 8) + '" y="' + (Y(t) + 4).toFixed(1) + '" text-anchor="end">' + nf(t, y1 < 10 && t % 1 ? 1 : 0) + '</text>';
+            });
+            xTicks(t0, t1, a.halb).forEach(function (xt) {
+                var x = X(xt[0]);
+                if (x < L + 20 || x > W - R - 20) { return; }
+                s += '<line x1="' + x.toFixed(1) + '" y1="' + T + '" x2="' + x.toFixed(1) + '" y2="' + (T + ph) + '" stroke="#f1f5f9"/>' +
+                    '<text x="' + x.toFixed(1) + '" y="' + (Hh - 6) + '" text-anchor="middle">' + xt[1] + '</text>';
+            });
+            var luecke = schritt() * 2.5;
+            a.s.forEach(function (x) {
+                var f = x.farbe || SER[x.id].c, pts = D.serien[x.id] || [];
+                segmente(pts, luecke).forEach(function (seg) {
+                    if (x.band && seg.length > 1) {
+                        var up = seg.map(function (p) { return X(p[0]).toFixed(1) + ',' + Y(p[3]).toFixed(1); });
+                        var dn = seg.slice().reverse().map(function (p) { return X(p[0]).toFixed(1) + ',' + Y(p[2]).toFixed(1); });
+                        s += '<polygon points="' + up.join(' ') + ' ' + dn.join(' ') + '" fill="' + f + '" fill-opacity="0.13"/>';
+                    }
+                });
+            });
+            a.s.forEach(function (x) {
+                var f = x.farbe || SER[x.id].c, pts = D.serien[x.id] || [];
+                segmente(pts, luecke).forEach(function (seg) {
+                    var line = seg.map(function (p) { return X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1); }).join(' ');
+                    if (seg.length === 1) {
+                        s += '<circle cx="' + X(seg[0][0]).toFixed(1) + '" cy="' + Y(seg[0][1]).toFixed(1) + '" r="2" fill="' + f + '"/>';
+                    } else {
+                        s += '<polyline points="' + line + '" fill="none" stroke="' + f + '" stroke-width="' + (x.dash ? 1.5 : 2) + '"' +
+                            (x.dash ? ' stroke-dasharray="5 4"' : '') + ' stroke-linejoin="round"/>';
+                    }
+                });
+            });
+            if (!a.s.some(function (x) { return (D.serien[x.id] || []).length; })) {
+                s += '<text x="' + (L + pw / 2) + '" y="' + (T + ph / 2) + '" text-anchor="middle">Noch keine Daten im Archiv für diesen Zeitraum</text>';
+            }
+            s += '</svg>';
+            var alt = el.querySelector('svg');
+            if (alt) { el.removeChild(alt); }
+            el.insertAdjacentHTML('afterbegin', s);
+            el._geo = { L: L, pw: pw, ph: ph, t0: t0, t1: t1, W: W };
+            el.querySelector('.kc-vline').style.height = ph + 'px';
+        });
+    }
+
+    function segmente(pts, luecke) {
+        var out = [], cur = [];
+        pts.forEach(function (p, i) {
+            if (i > 0 && p[0] - pts[i - 1][0] > luecke) { out.push(cur); cur = []; }
+            cur.push(p);
+        });
+        if (cur.length) { out.push(cur); }
+        return out;
+    }
+
+    function schoen(v) {
+        if (v <= 0) { return 1; }
+        var e = Math.pow(10, Math.floor(Math.log10(v))), f = v / e;
+        return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * e;
+    }
+
+    function xTicks(t0, t1, halb) {
+        var out = [], span = t1 - t0, d = new Date(t0 * 1000);
+        if (span <= 90000) {
+            d.setMinutes(0, 0, 0);
+            var stu = halb ? 6 : 4;
+            for (var t = d.getTime() / 1000; t <= t1; t += 3600) {
+                var h = new Date(t * 1000).getHours();
+                if (h % stu === 0 && t >= t0) { out.push([t, zwei(h) + ':00']); }
+            }
+        } else {
+            var jede = span > 1000000 ? (halb ? 10 : 5) : (halb ? 2 : 1);
+            for (var i = 1; ; i++) {
+                var dd = new Date(d.getFullYear(), d.getMonth(), d.getDate() + i);
+                var t2 = dd.getTime() / 1000;
+                if (t2 > t1) { break; }
+                if ((i - 1) % jede === 0) { out.push([t2, datum(t2, span < 1000000)]); }
+            }
+        }
+        return out;
+    }
+
+    // Maus / Finger über einem Diagramm
+    function zeige(el, clientX) {
+        var g = el._geo, D = POP && POP.data;
+        if (!g || !D) { return; }
+        var r = el.getBoundingClientRect();
+        var x = (clientX - r.left) / r.width * g.W;
+        if (x < g.L || x > g.L + g.pw) { verstecke(); return; }
+        var t = g.t0 + (x - g.L) / g.pw * (g.t1 - g.t0);
+        // nächsten Zeitpunkt aus der ersten Kurve des Popups
+        var ref = null, best = Infinity;
+        POP.abschnitte.forEach(function (a) {
+            a.s.forEach(function (s) {
+                (D.serien[s.id] || []).forEach(function (p) {
+                    var dd = Math.abs(p[0] + schritt() / 2 - t);
+                    if (dd < best) { best = dd; ref = p[0]; }
+                });
+            });
+        });
+        if (ref == null || best > schritt() * 2) { verstecke(); return; }
+        var xs = (g.L + (ref + schritt() / 2 - g.t0) / (g.t1 - g.t0) * g.pw) / g.W;
+        Array.prototype.forEach.call(document.querySelectorAll('#pop-charts .kc-chart'), function (c) {
+            var v = c.querySelector('.kc-vline');
+            v.style.display = 'block';
+            v.style.left = (xs * c.getBoundingClientRect().width) + 'px';
+            c.querySelector('.kc-tip').style.display = 'none';
+        });
+        var bis = ref + schritt();
+        var titel = datum(ref, true) + ' · ' + uhr(ref) + '–' + uhr(bis);
+        var zeilen = '', gesehen = {};
+        POP.abschnitte.forEach(function (a) {
+            a.s.forEach(function (s) {
+                if (gesehen[s.id]) { return; }
+                gesehen[s.id] = 1;
+                var p = (D.serien[s.id] || []).filter(function (q) { return q[0] === ref; })[0];
+                if (!p) { return; }
+                var inf = SER[s.id];
+                zeilen += '<div><span><i style="background:' + (s.farbe || inf.c) + '"></i>' + esc(inf.name) + '</span><b>Ø ' + nf(p[1], inf.d) + ' ' + inf.u +
+                    (s.band ? ' · max ' + nf(p[3], inf.d) + ' ' + inf.u : '') + '</b></div>';
+            });
+        });
+        var tip = el.querySelector('.kc-tip');
+        tip.innerHTML = '<h4>' + titel + '</h4>' + zeilen;
+        tip.style.display = 'block';
+        var px = xs * r.width;
+        if (px > r.width * 0.6) { tip.style.left = 'auto'; tip.style.right = (r.width - px + 14) + 'px'; }
+        else { tip.style.right = 'auto'; tip.style.left = (px + 14) + 'px'; }
+    }
+
+    function verstecke() {
+        Array.prototype.forEach.call(document.querySelectorAll('#pop-charts .kc-vline, #pop-charts .kc-tip'), function (e) { e.style.display = 'none'; });
+    }
+
+    // ---------------------------------------------------------------
+    // Ereignisse
+    // ---------------------------------------------------------------
+    document.addEventListener('click', function (ev) {
+        var z = ev.target.closest('[data-zr]');
+        if (z && POP) { POP.zr = z.getAttribute('data-zr'); popLaden(); return; }
+        if (ev.target.closest('[data-close]')) { popClose(); return; }
+        var k = ev.target.closest('[data-karte]');
+        if (k && !POP) { popOpen(k.getAttribute('data-karte')); }
+    });
+    document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && POP) { popClose(); } });
+    document.addEventListener('pointermove', function (ev) {
+        var c = ev.target.closest && ev.target.closest('#pop-charts .kc-chart');
+        if (c) { zeige(c, ev.clientX); } else if (POP) { verstecke(); }
+    });
+    document.addEventListener('pointerdown', function (ev) {
+        var c = ev.target.closest && ev.target.closest('#pop-charts .kc-chart');
+        if (c) { zeige(c, ev.clientX); }
+    });
+    var rt = null;
+    window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(zeichne, 150); });
+
+    // Lebenszeichen: solange die Kachel sichtbar ist, misst das Modul im Live-Takt
+    function lebenszeichen(v) { if (document.visibilityState !== 'hidden') { sende('Sichtbar', v); } }
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { lebenszeichen('init'); } });
+    setInterval(function () { lebenszeichen('1'); }, 30000);
+
+    if (INIT) { window.handleMessage(INIT); } else { alles(); }
+    setTimeout(function () { lebenszeichen('init'); }, 0);
+
+    window.SD_debug = { open: popOpen, zeige: zeige };
+})();
+</script>

@@ -1,0 +1,122 @@
+{
+    "elements": [
+        {
+            "type": "ExpansionPanel",
+            "caption": "Anzeige",
+            "expanded": true,
+            "items": [
+                {
+                    "type": "ValidationTextBox",
+                    "name": "Title",
+                    "caption": "Titel"
+                },
+                {
+                    "type": "Select",
+                    "name": "Font",
+                    "caption": "Schrift",
+                    "options": [
+                        { "caption": "Poppins aus webfront/user/fonts (eingebettet)", "value": "lokal" },
+                        { "caption": "Poppins von Google Fonts", "value": "google" },
+                        { "caption": "Arial", "value": "aus" }
+                    ]
+                },
+                {
+                    "type": "Select",
+                    "name": "ShowMode",
+                    "caption": "Werte anzeigen",
+                    "options": [
+                        { "caption": "Automatisch (Container und Host, wenn Container erkannt)", "value": "auto" },
+                        { "caption": "Container und Host", "value": "both" },
+                        { "caption": "Nur Container", "value": "container" },
+                        { "caption": "Nur Host", "value": "host" }
+                    ]
+                },
+                {
+                    "type": "CheckBox",
+                    "name": "TopScripts",
+                    "caption": "Aktivste Skripte zeigen (Stichproben nur bei offener Kachel)"
+                }
+            ]
+        },
+        {
+            "type": "ExpansionPanel",
+            "caption": "Aktualisierung",
+            "items": [
+                {
+                    "type": "NumberSpinner",
+                    "name": "LiveInterval",
+                    "caption": "Live-Takt (Kachel offen)",
+                    "suffix": "s",
+                    "minimum": 5,
+                    "maximum": 60
+                },
+                {
+                    "type": "NumberSpinner",
+                    "name": "IdleInterval",
+                    "caption": "Ruhe-Takt (keine Kachel offen)",
+                    "suffix": "s",
+                    "minimum": 30,
+                    "maximum": 600
+                },
+                {
+                    "type": "NumberSpinner",
+                    "name": "SampleInterval",
+                    "caption": "Stichproben aktivste Skripte",
+                    "suffix": "s",
+                    "minimum": 1,
+                    "maximum": 30
+                }
+            ]
+        },
+        {
+            "type": "ExpansionPanel",
+            "caption": "Archiv",
+            "items": [
+                {
+                    "type": "CheckBox",
+                    "name": "Archive",
+                    "caption": "Werte jede Minute ins Archiv schreiben (für den Verlauf im Popup)"
+                },
+                {
+                    "type": "SelectInstance",
+                    "name": "ArchiveID",
+                    "caption": "Archiv-Instanz (leer = automatisch)",
+                    "validModules": ["{43192F0B-135B-4CE7-A0A7-1475603F3060}"]
+                },
+                {
+                    "type": "Select",
+                    "name": "MaxRange",
+                    "caption": "Längster Zeitraum im Popup",
+                    "options": [
+                        { "caption": "7 Tage", "value": 7 },
+                        { "caption": "30 Tage", "value": 30 }
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "ExpansionPanel",
+            "caption": "Grenzwerte für Meldungen",
+            "items": [
+                { "type": "NumberSpinner", "name": "WarnPct", "caption": "CPU / RAM / Datenträger: Warnung ab", "suffix": "%", "minimum": 1, "maximum": 100 },
+                { "type": "NumberSpinner", "name": "ErrPct", "caption": "CPU / RAM / Datenträger: Störung ab", "suffix": "%", "minimum": 1, "maximum": 100 },
+                { "type": "NumberSpinner", "name": "TempWarn", "caption": "CPU-Temperatur: Warnung ab", "suffix": "°C", "minimum": 30, "maximum": 120 },
+                { "type": "NumberSpinner", "name": "TempErr", "caption": "CPU-Temperatur: Störung ab", "suffix": "°C", "minimum": 30, "maximum": 120 },
+                { "type": "NumberSpinner", "name": "LogWarnMB", "caption": "Log-Ordner: Warnung ab", "suffix": "MB", "minimum": 10, "maximum": 100000 },
+                { "type": "NumberSpinner", "name": "ScriptWarnSec", "caption": "Skript läuft länger als", "suffix": "s", "minimum": 5, "maximum": 3600 }
+            ]
+        }
+    ],
+    "actions": [
+        {
+            "type": "Button",
+            "caption": "Jetzt messen",
+            "onClick": "SYSD_Update($id);"
+        },
+        {
+            "type": "Button",
+            "caption": "Skript-Statistik zurücksetzen",
+            "onClick": "SYSD_ResetStatistik($id);"
+        }
+    ]
+}
