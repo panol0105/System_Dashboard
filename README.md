@@ -37,6 +37,13 @@ Umgesetzt nach den Wünschen vom 03.12.2026 (Ordner `Wuensche`):
 5. In der Kachel-Visualisierung eine Kachel hinzufügen und die Instanz auswählen.
 6. Alte Skripte `SystemDashboard`, `SymconMonitor` und `Systemlast` samt ihren Variablen löschen.
 
+### Kopfzeile in der Kachel-Visualisierung
+
+Die Kachel-Visualisierung zeigt über jeder Modul-Kachel den Kachelnamen (oben links) und das
+Öffnen-Symbol ↗ (oben rechts). Damit nichts überlappt, lässt das Dashboard oben einen Streifen frei
+(Standard 46 px) und verzichtet auf einen eigenen Titel. Beides lässt sich im Formular unter
+**Anzeige** ändern: „Abstand oben“ (0 = kein Streifen) und „Eigenen Titel zeigen“.
+
 ## 3. Bedienung
 
 | Klick auf | Popup |
@@ -142,12 +149,22 @@ Datenmenge je Update und Archiv-Einträge pro Minute.
 
 ## 11. Hinweise und Grenzen
 
-- **Eigener Thread:** Bei Skript-Threads und Stichproben wird der Thread des Moduls selbst
-  herausgerechnet (der zuletzt gestartete Modulaufruf ohne Skript). Laufen gleichzeitig andere
-  Modulaufrufe, kann die Zuordnung um einen Eintrag abweichen.
+- **Eigene Aufrufe:** Bei Skript-Threads und Stichproben zählen die eigenen Timer des Moduls
+  („Timer: Messung“, „Timer: Stichprobe“, „Timer: Langsam“) und der gerade laufende eigene Aufruf
+  („RequestAction“ bzw. „MessageSink“) nicht mit. Timer anderer Module mit genau diesen Namen werden
+  ebenfalls ausgelassen.
+- **Namen in der Statistik:** Skripte erscheinen mit ihrem Pfad im Objektbaum, Modul-Timer als
+  „Timer: Name“, direkt ausgeführter Skripttext als „Skripttext: …“ (erste 40 Zeichen).
 - **Aktivste Skripte:** Stichproben gibt es nur bei offener Kachel. Sehr kurze Skripte (wenige ms)
   werden selten erfasst. Die Statistik beginnt alle 7 Tage und nach einem Neustart neu.
 - **Mehrere Geräte:** Alle offenen Kacheln bekommen dieselben Werte; gemessen wird nur einmal.
 - **Windows:** läuft, aber ohne Symcon-CPU (dafür wäre bei jeder Messung PowerShell nötig).
 - **Getestet** mit einem Nachbau der Symcon-Funktionen (PHP 8.3) und im Browser (Chrome), inklusive
   cgroup-v1-Dateien. Ein Test in einer echten Symcon-Installation steht noch aus.
+
+## 12. Versionen
+
+| Version | Änderung |
+|---|---|
+| 1.0.1 | Platz für Kachelname und ↗ der Visualisierung, eigener Titel optional; eigene Aufrufe nicht mehr in „Aktivste Skripte“; Skripttext lesbar benannt; Schrift wird zwischengespeichert statt bei jedem Öffnen neu eingelesen; „1 Kern“ statt „1 Kerne“ |
+| 1.0.0 | erste Version nach den Wünschen 0–3 |

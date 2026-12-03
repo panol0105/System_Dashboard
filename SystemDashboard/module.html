@@ -1,10 +1,11 @@
 <!--%%FONT%%-->
 <style>
+:root { --top: 46px; }   /* Platz für Kachelname und ↗ der Visualisierung */
 html, body { margin: 0; padding: 0; background: rgb(240,240,240); height: 100%; }
 body { overflow: auto; }
 .sd {
     font-family: 'Poppins', Arial, sans-serif; color: #54575A; background: rgb(240,240,240);
-    padding: 14px 18px 8px; box-sizing: border-box; font-size: 13px; line-height: 1.35;
+    padding: max(14px, var(--top)) 18px 8px; box-sizing: border-box; font-size: 13px; line-height: 1.35;
     display: flex; flex-direction: column; gap: 12px; min-height: 100%;
 }
 .sd * { box-sizing: border-box; font-family: inherit; }
@@ -93,11 +94,12 @@ body { overflow: auto; }
 
 /* Popup */
 .kc-pop { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center;
+    padding: calc(var(--top) + 4px) 12px 12px; box-sizing: border-box;
     font-family: 'Poppins', Arial, sans-serif; color: #54575A; font-size: 14px; line-height: 1.4; }
 .kc-pop[hidden] { display: none; }
 .kc-pop * { box-sizing: border-box; font-family: inherit; }
-.kc-pop-bg { position: absolute; inset: 0; background: rgba(30,41,59,.45); cursor: pointer; }
-.kc-pop-box { position: relative; background: #fff; border-radius: 16px; width: min(1560px, 96vw); max-height: 94vh; overflow: auto;
+.kc-pop-bg { position: fixed; inset: 0; background: rgba(30,41,59,.45); cursor: pointer; }
+.kc-pop-box { position: relative; background: #fff; border-radius: 16px; width: min(1560px, 96vw); max-height: 100%; overflow: auto;
     padding: 0 24px 22px; box-shadow: 0 20px 60px rgba(15,23,42,.25); }
 .kc-pop-head { display: flex; align-items: center; gap: 12px; flex-wrap: nowrap; position: sticky; top: 0; background: #fff;
     padding: 16px 0 10px; z-index: 5; border-bottom: 1px solid #edf1f5; margin-bottom: 12px; }
@@ -218,6 +220,7 @@ body { overflow: auto; }
         var d = new Date(ts * 1000);
         return zwei(d.getHours()) + ':' + zwei(d.getMinutes()) + (sek ? ':' + zwei(d.getSeconds()) : '');
     }
+    function kerne(n) { return nf(n, n % 1 ? 1 : 0) + (n === 1 ? ' Kern' : ' Kerne'); }
     function zahl(v, u) { return v + (u ? '<small>' + esc(u) + '</small>' : ''); }
     function balken(p) {
         var w = p == null ? 0 : Math.max(0, Math.min(100, p));
@@ -302,7 +305,9 @@ body { overflow: auto; }
         if (!st.error && !st.warn) { pills += '<span class="sd-pill good">System: OK</span>'; }
         pills += '<span class="sd-pill blue">Symcon ' + esc(y.version) + '</span>';
         var d = new Date(S.t * 1000);
-        setze('k-head', '<div class="sd-title">' + esc(S.titel) + '</div>' +
+        if (S.kopf) { document.documentElement.style.setProperty('--top', S.kopf[1] + 'px'); }
+        var titel = !S.kopf || S.kopf[0] ? '<div class="sd-title">' + esc(S.titel) + '</div>' : '';
+        setze('k-head', titel +
             '<div class="sd-info">' + esc(y.host) + ' · ' + esc(y.container ? 'Docker-Container' : y.platform) + ' · läuft seit ' + dauer(S.t - y.start) + '</div>' +
             '<div class="sd-right"><span class="sd-stand">Stand ' + zwei(d.getDate()) + '.' + zwei(d.getMonth() + 1) + '.' + d.getFullYear() + ' ' + uhr(S.t, true) + '</span>' + pills + '</div>');
     }
@@ -318,10 +323,10 @@ body { overflow: auto; }
         var load = c.load ? 'Load ' + c.load.map(function (l) { return nf(l, 2); }).join(' / ') : '';
         if (S.show.c) {
             var host = [];
-            if (S.show.h) { host.push('Host <b>' + nf(c.h) + ' %</b>'); host.push(c.hCores + ' Kerne'); }
+            if (S.show.h) { host.push('Host <b>' + nf(c.h) + ' %</b>'); host.push(kerne(c.hCores)); }
             if (load) { host.push(load); }
             if (c.temp != null) { host.push(nf(c.temp, 1) + ' °C'); }
-            html = kopf('Prozessor · Container', c.cLimit ? 'Limit ' + nf(c.cLimit, c.cLimit % 1 ? 1 : 0) + ' Kerne' : 'kein Limit', true) +
+            html = kopf('Prozessor · Container', c.cLimit ? 'Limit ' + kerne(c.cLimit) : 'kein Limit', true) +
                 '<div class="sd-label">Auslastung des Containers</div>' +
                 '<div class="sd-big">' + zahl(nf(c.c), '%') + '</div>' + balken(c.c) +
                 (host.length ? '<div class="sd-hostline">' + host.join(' · ') + '</div>' : '');
@@ -329,7 +334,7 @@ body { overflow: auto; }
             var sub = ['Ø 60 s'];
             if (load) { sub.push(load); }
             if (c.temp != null) { sub.push(nf(c.temp, 1) + ' °C'); }
-            html = kopf('Prozessor · live', c.hCores + ' Kerne', true) +
+            html = kopf('Prozessor · live', kerne(c.hCores), true) +
                 '<div class="sd-label">Auslastung</div>' +
                 '<div class="sd-big">' + zahl(nf(c.h), '%') + '</div>' + balken(c.h) +
                 '<div class="sd-bigsub">' + esc(sub.join(' · ')) + '</div>';
@@ -582,10 +587,10 @@ body { overflow: auto; }
             h = '<div class="kc-pgrid">';
             if (S.show.c) {
                 h += pv('Container jetzt', nf(c.c), '%', 'Auslastung des Containers', true, c.c == null ? '' : farbe(c.c));
-                h += pv('CPU-Limit', c.cLimit ? nf(c.cLimit, c.cLimit % 1 ? 1 : 0) : 'kein', c.cLimit ? 'Kerne' : '', c.cLimit ? 'aus der cgroup' : 'Container darf alle Kerne nutzen', true);
+                h += pv('CPU-Limit', c.cLimit ? nf(c.cLimit, c.cLimit % 1 ? 1 : 0) : 'kein', c.cLimit ? (c.cLimit === 1 ? 'Kern' : 'Kerne') : '', c.cLimit ? 'aus der cgroup' : 'Container darf alle Kerne nutzen', true);
             }
             if (S.show.h) {
-                h += pv('Host Ø 60 s', nf(c.h), '%', c.hCores + ' Kerne', !S.show.c, c.h == null ? '' : farbe(c.h));
+                h += pv('Host Ø 60 s', nf(c.h), '%', kerne(c.hCores), !S.show.c, c.h == null ? '' : farbe(c.h));
             }
             if (c.load) { h += pv('Load 1 / 5 / 15', c.load.map(function (l) { return nf(l, 1); }).join(' / '), '', 'Host'); }
             h += pv('CPU-Temperatur', c.temp != null ? nf(c.temp, 1) : '–', c.temp != null ? '°C' : '', c.temp != null ? '' : 'nicht lesbar');

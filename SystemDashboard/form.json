@@ -8,16 +8,38 @@
                 {
                     "type": "ValidationTextBox",
                     "name": "Title",
-                    "caption": "Titel"
+                    "caption": "Titel (nur wenn „Eigenen Titel zeigen“ an ist)"
+                },
+                {
+                    "type": "CheckBox",
+                    "name": "ShowTitle",
+                    "caption": "Eigenen Titel zeigen (aus lassen, wenn die Visualisierung den Kachelnamen anzeigt)"
+                },
+                {
+                    "type": "NumberSpinner",
+                    "name": "TopOffset",
+                    "caption": "Abstand oben für Kachelname und ↗ der Visualisierung",
+                    "suffix": "px",
+                    "minimum": 0,
+                    "maximum": 120
                 },
                 {
                     "type": "Select",
                     "name": "Font",
                     "caption": "Schrift",
                     "options": [
-                        { "caption": "Poppins aus webfront/user/fonts (eingebettet)", "value": "lokal" },
-                        { "caption": "Poppins von Google Fonts", "value": "google" },
-                        { "caption": "Arial", "value": "aus" }
+                        {
+                            "caption": "Poppins aus webfront/user/fonts (eingebettet)",
+                            "value": "lokal"
+                        },
+                        {
+                            "caption": "Poppins von Google Fonts",
+                            "value": "google"
+                        },
+                        {
+                            "caption": "Arial",
+                            "value": "aus"
+                        }
                     ]
                 },
                 {
@@ -25,10 +47,22 @@
                     "name": "ShowMode",
                     "caption": "Werte anzeigen",
                     "options": [
-                        { "caption": "Automatisch (Container und Host, wenn Container erkannt)", "value": "auto" },
-                        { "caption": "Container und Host", "value": "both" },
-                        { "caption": "Nur Container", "value": "container" },
-                        { "caption": "Nur Host", "value": "host" }
+                        {
+                            "caption": "Automatisch (Container und Host, wenn Container erkannt)",
+                            "value": "auto"
+                        },
+                        {
+                            "caption": "Container und Host",
+                            "value": "both"
+                        },
+                        {
+                            "caption": "Nur Container",
+                            "value": "container"
+                        },
+                        {
+                            "caption": "Nur Host",
+                            "value": "host"
+                        }
                     ]
                 },
                 {
@@ -81,15 +115,23 @@
                     "type": "SelectInstance",
                     "name": "ArchiveID",
                     "caption": "Archiv-Instanz (leer = automatisch)",
-                    "validModules": ["{43192F0B-135B-4CE7-A0A7-1475603F3060}"]
+                    "validModules": [
+                        "{43192F0B-135B-4CE7-A0A7-1475603F3060}"
+                    ]
                 },
                 {
                     "type": "Select",
                     "name": "MaxRange",
                     "caption": "Längster Zeitraum im Popup",
                     "options": [
-                        { "caption": "7 Tage", "value": 7 },
-                        { "caption": "30 Tage", "value": 30 }
+                        {
+                            "caption": "7 Tage",
+                            "value": 7
+                        },
+                        {
+                            "caption": "30 Tage",
+                            "value": 30
+                        }
                     ]
                 }
             ]
@@ -98,12 +140,54 @@
             "type": "ExpansionPanel",
             "caption": "Grenzwerte für Meldungen",
             "items": [
-                { "type": "NumberSpinner", "name": "WarnPct", "caption": "CPU / RAM / Datenträger: Warnung ab", "suffix": "%", "minimum": 1, "maximum": 100 },
-                { "type": "NumberSpinner", "name": "ErrPct", "caption": "CPU / RAM / Datenträger: Störung ab", "suffix": "%", "minimum": 1, "maximum": 100 },
-                { "type": "NumberSpinner", "name": "TempWarn", "caption": "CPU-Temperatur: Warnung ab", "suffix": "°C", "minimum": 30, "maximum": 120 },
-                { "type": "NumberSpinner", "name": "TempErr", "caption": "CPU-Temperatur: Störung ab", "suffix": "°C", "minimum": 30, "maximum": 120 },
-                { "type": "NumberSpinner", "name": "LogWarnMB", "caption": "Log-Ordner: Warnung ab", "suffix": "MB", "minimum": 10, "maximum": 100000 },
-                { "type": "NumberSpinner", "name": "ScriptWarnSec", "caption": "Skript läuft länger als", "suffix": "s", "minimum": 5, "maximum": 3600 }
+                {
+                    "type": "NumberSpinner",
+                    "name": "WarnPct",
+                    "caption": "CPU / RAM / Datenträger: Warnung ab",
+                    "suffix": "%",
+                    "minimum": 1,
+                    "maximum": 100
+                },
+                {
+                    "type": "NumberSpinner",
+                    "name": "ErrPct",
+                    "caption": "CPU / RAM / Datenträger: Störung ab",
+                    "suffix": "%",
+                    "minimum": 1,
+                    "maximum": 100
+                },
+                {
+                    "type": "NumberSpinner",
+                    "name": "TempWarn",
+                    "caption": "CPU-Temperatur: Warnung ab",
+                    "suffix": "°C",
+                    "minimum": 30,
+                    "maximum": 120
+                },
+                {
+                    "type": "NumberSpinner",
+                    "name": "TempErr",
+                    "caption": "CPU-Temperatur: Störung ab",
+                    "suffix": "°C",
+                    "minimum": 30,
+                    "maximum": 120
+                },
+                {
+                    "type": "NumberSpinner",
+                    "name": "LogWarnMB",
+                    "caption": "Log-Ordner: Warnung ab",
+                    "suffix": "MB",
+                    "minimum": 10,
+                    "maximum": 100000
+                },
+                {
+                    "type": "NumberSpinner",
+                    "name": "ScriptWarnSec",
+                    "caption": "Skript läuft länger als",
+                    "suffix": "s",
+                    "minimum": 5,
+                    "maximum": 3600
+                }
             ]
         }
     ],

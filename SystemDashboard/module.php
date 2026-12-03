@@ -57,6 +57,9 @@ class SystemDashboard extends IPSModule
 
     private const RANGES = ['24h' => [86400, 5], '7d' => [604800, 0], '30d' => [2592000, 0]];
 
+    /** Bezeichnung des Threads, in dem dieser Aufruf läuft (wird bei den Skript-Threads ausgelassen) */
+    private $eigenerAufruf = '';
+
     // ============================================
     // 1. LEBENSZYKLUS
     // ============================================
@@ -66,6 +69,8 @@ class SystemDashboard extends IPSModule
         parent::Create();
 
         $this->RegisterPropertyString('Title', 'System');
+        $this->RegisterPropertyBoolean('ShowTitle', false);
+        $this->RegisterPropertyInteger('TopOffset', 46);
         $this->RegisterPropertyString('Font', 'lokal');
         $this->RegisterPropertyString('ShowMode', 'auto');
         $this->RegisterPropertyBoolean('TopScripts', true);
@@ -111,6 +116,7 @@ class SystemDashboard extends IPSModule
 
     public function MessageSink($TimeStamp, $SenderID, $Message, $Data)
     {
+        $this->eigenerAufruf = 'MessageSink';
         switch ($Message) {
             case IPS_KERNELSTARTED:
                 $this->Init();
@@ -135,6 +141,7 @@ class SystemDashboard extends IPSModule
 
     public function RequestAction($Ident, $Value)
     {
+        $this->eigenerAufruf = 'RequestAction';
         switch ($Ident) {
             case 'Sichtbar':
                 // Lebenszeichen der Kachel
@@ -171,6 +178,12 @@ class SystemDashboard extends IPSModule
             $this->SetMode(true);
         }
 
+        $font = $this->GetBuffer('FontCss');
+        if ($font === '') {
+            $font = $this->FontCss();
+            $this->SetBuffer('FontCss', $font !== '' ? $font : ' ');
+        }
+        $kopf = '<style>:root{--top:' . max(0, $this->ReadPropertyInteger('TopOffset')) . 'px}</style>';
         $html = (string) @file_get_contents(__DIR__ . '/module.html');
         $init = [
             'typ'    => 'full',
@@ -181,7 +194,7 @@ class SystemDashboard extends IPSModule
 
         return str_replace(
             ['<!--%%FONT%%-->', '/*%%INIT%%*/null'],
-            [$this->FontCss(), $json !== false ? $json : 'null'],
+            [trim($font) . $kopf, $json !== false ? $json : 'null'],
             $html
         );
     }
@@ -220,6 +233,7 @@ class SystemDashboard extends IPSModule
 
     public function Update()
     {
+        $this->eigenerAufruf = '';
         $this->Measure(false);
     }
 
@@ -232,6 +246,7 @@ class SystemDashboard extends IPSModule
     /** Stichprobe für die Statistik der aktivsten Skripte (nur live) */
     public function Sample()
     {
+        $this->eigenerAufruf = '';
         if (!$this->IsLive()) {
             $this->SetMode(false);
             return;
@@ -258,6 +273,7 @@ class SystemDashboard extends IPSModule
     /** Seltene Prüfungen: Instanzen, Skripte, Objektzahlen, Log-Ordner */
     public function SlowCheck()
     {
+        $this->eigenerAufruf = '';
         $t0 = hrtime(true);
 
         $instanzen = IPS_GetInstanceList();
@@ -315,6 +331,7 @@ class SystemDashboard extends IPSModule
 
         $s = $this->DetectStatic();
         $this->SetBuffer('Static', json_encode($s));
+        $this->SetBuffer('FontCss', '');   // Schrift bei der nächsten Kachel neu einlesen
 
         $this->MaintainSeries($s);
         $this->SlowCheck();
@@ -623,6 +640,7 @@ class SystemDashboard extends IPSModule
             'modus'  => $live ? 'live' : 'ruhe',
             'takt'   => [max(5, $this->ReadPropertyInteger('LiveInterval')), max(30, $this->ReadPropertyInteger('IdleInterval')), max(1, $this->ReadPropertyInteger('SampleInterval'))],
             'titel'  => $this->ReadPropertyString('Title'),
+            'kopf'   => [$this->ReadPropertyBoolean('ShowTitle'), max(0, $this->ReadPropertyInteger('TopOffset'))],
             'sys'    => [
                 'host'      => $s['host'],
                 'os'        => $s['os'],
@@ -681,7 +699,7 @@ class SystemDashboard extends IPSModule
         $bytes = 0;
         if ($live && method_exists($this, 'UpdateVisualizationValue')) {
             // Live-Updates enthalten nur, was sich ändern kann; Festes kam mit der Kachel bzw. 'full'
-            $fest = ['titel' => 0, 'sys' => 0, 'show' => 0, 'takt' => 0, 'serien' => 0, 'maxRange' => 0, 'grenze' => 0, 'topAn' => 0, 'archiv' => 0];
+            $fest = ['titel' => 0, 'kopf' => 0, 'sys' => 0, 'show' => 0, 'takt' => 0, 'serien' => 0, 'maxRange' => 0, 'grenze' => 0, 'topAn' => 0, 'archiv' => 0];
             $msg = $full
                 ? ['typ' => 'full', 'state' => $state, 'hist' => $hist]
                 : ['typ' => 'live', 'state' => array_diff_key($state, $fest), 'punkt' => $punkt];
@@ -693,14 +711,17 @@ class SystemDashboard extends IPSModule
         $this->SelfStat('SelfU', (hrtime(true) - $t0) / 1e6, $live, $bytes);
     }
 
-    /** Belegte Skript-Threads als [Name, Laufzeit s]; der eigene Thread wird herausgerechnet */
+    /**
+     * Belegte Skript-Threads als [Name, Laufzeit s].
+     * Aufrufe dieses Moduls (eigene Timer, eigener RequestAction/MessageSink) werden nicht mitgezählt.
+     */
     private function BusyThreads(&$total = 0): array
     {
+        $eigeneTimer = ['Timer: Messung' => 1, 'Timer: Stichprobe' => 1, 'Timer: Langsam' => 1];
+        $eigenerAufruf = $this->eigenerAufruf;   // höchstens ein solcher Thread ist dieser Aufruf
         $liste = IPS_GetScriptThreadList();
         $total = count($liste);
         $busy = [];
-        $eigen = -1;
-        $eigenStart = -1;
         foreach ($liste as $tid) {
             $t = IPS_GetScriptThread($tid);
             $start = (int) ($t['StartTime'] ?? 0);
@@ -708,25 +729,30 @@ class SystemDashboard extends IPSModule
                 continue;
             }
             $sid = (int) ($t['ScriptID'] ?? 0);
-            $file = (string) ($t['FilePath'] ?? '');
+            $file = trim((string) ($t['FilePath'] ?? ''));
+            if (isset($eigeneTimer[$file])) {
+                continue;
+            }
+            if ($eigenerAufruf !== '' && $file === $eigenerAufruf) {
+                $eigenerAufruf = '';
+                continue;
+            }
             if ($sid > 0 && IPS_ObjectExists($sid)) {
                 $name = IPS_GetLocation($sid);
-            } elseif ($file !== '') {
-                $name = basename($file);
-            } else {
+            } elseif ($file === '') {
                 $name = 'Modul / Sonstiges';
+            } elseif (preg_match('/\.php$/i', $file) && strpos($file, "\n") === false) {
+                $name = basename($file);
+            } elseif (preg_match('/^(Timer: |RequestAction|MessageSink|ReceiveData|ForwardData)/', $file)) {
+                $name = $file;
+            } else {
+                // direkt ausgeführter Skripttext (z. B. IPS_RunScriptText)
+                $text = preg_replace('/\s+/', ' ', $file);
+                $name = 'Skripttext: ' . (mb_strlen($text) > 40 ? mb_substr($text, 0, 40) . ' …' : $text);
             }
-            $busy[] = [$name, max(0, time() - $start), $sid, $file];
-            // Kandidat für den eigenen Thread: Modulaufruf ohne Skript, zuletzt gestartet
-            if ($sid === 0 && $start >= $eigenStart) {
-                $eigenStart = $start;
-                $eigen = count($busy) - 1;
-            }
+            $busy[] = [$name, max(0, time() - $start)];
         }
-        if ($eigen >= 0) {
-            array_splice($busy, $eigen, 1);
-        }
-        return array_map(fn ($b) => [$b[0], $b[1]], $busy);
+        return $busy;
     }
 
     private function ReadCgroupCpu(array $s): ?float
