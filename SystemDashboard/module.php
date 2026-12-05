@@ -71,6 +71,7 @@ class SystemDashboard extends IPSModule
         $this->RegisterPropertyString('Title', 'System');
         $this->RegisterPropertyBoolean('ShowTitle', false);
         $this->RegisterPropertyInteger('TopOffset', 46);
+        $this->RegisterPropertyInteger('MobileScale', 80);
         $this->RegisterPropertyString('Font', 'lokal');
         $this->RegisterPropertyString('ShowMode', 'auto');
         $this->RegisterPropertyBoolean('TopScripts', true);
@@ -179,7 +180,7 @@ class SystemDashboard extends IPSModule
         }
 
         $font = $this->FontCss();
-        $kopf = '<style>:root{--top:' . max(0, $this->ReadPropertyInteger('TopOffset')) . 'px}</style>';
+        $kopf = '<style>:root{--top:' . max(0, $this->ReadPropertyInteger('TopOffset')) . 'px;--um:' . $this->MobileScale() . '}</style>';
         $html = (string) @file_get_contents(__DIR__ . '/module.html');
         $init = [
             'typ'    => 'full',
@@ -635,7 +636,7 @@ class SystemDashboard extends IPSModule
             'modus'  => $live ? 'live' : 'ruhe',
             'takt'   => [max(5, $this->ReadPropertyInteger('LiveInterval')), max(30, $this->ReadPropertyInteger('IdleInterval')), max(1, $this->ReadPropertyInteger('SampleInterval'))],
             'titel'  => $this->ReadPropertyString('Title'),
-            'kopf'   => [$this->ReadPropertyBoolean('ShowTitle'), max(0, $this->ReadPropertyInteger('TopOffset'))],
+            'kopf'   => [$this->ReadPropertyBoolean('ShowTitle'), max(0, $this->ReadPropertyInteger('TopOffset')), $this->MobileScale()],
             'sys'    => [
                 'host'      => $s['host'],
                 'os'        => $s['os'],
@@ -1109,6 +1110,12 @@ class SystemDashboard extends IPSModule
                 IPS_SetVariableProfileValues($name, $min, $max, 0);
             }
         }
+    }
+
+    /** Faktor für schmale Bildschirme (Handy), 0,5 bis 1 */
+    private function MobileScale(): float
+    {
+        return round(max(50, min(100, $this->ReadPropertyInteger('MobileScale'))) / 100, 2);
     }
 
     private static function R(?float $v, int $d = 1): ?float

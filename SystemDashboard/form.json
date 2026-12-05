@@ -24,6 +24,14 @@
                     "maximum": 120
                 },
                 {
+                    "type": "NumberSpinner",
+                    "name": "MobileScale",
+                    "caption": "Größe auf dem Handy (Bildschirm schmaler als 600 px)",
+                    "suffix": "%",
+                    "minimum": 50,
+                    "maximum": 100
+                },
+                {
                     "type": "Select",
                     "name": "Font",
                     "caption": "Schrift",

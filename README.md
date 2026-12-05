@@ -43,6 +43,20 @@ Die Kachel-Visualisierung zeigt über jeder Modul-Kachel den Kachelnamen (oben l
 (Standard 46 px) und verzichtet auf einen eigenen Titel. Beides lässt sich im Formular unter
 **Anzeige** ändern: „Abstand oben“ (0 = kein Streifen) und „Eigenen Titel zeigen“.
 
+### Handy (iPhone)
+
+Ist die Kachel schmaler als 600 px, schaltet das Dashboard auf eine kompakte Ansicht:
+
+- alle Schriften, Abstände und Diagramme werden mit einem Faktor verkleinert
+  (Formular: **Größe auf dem Handy**, Standard 80 %, 50–100 %)
+- Meldungen oben, darunter Prozessor / Arbeitsspeicher und Datenträger / Symcon-Prozess jeweils
+  nebeneinander, dann Verlauf, System und Skripte
+- Kennzahlen in den Karten als Liste statt in drei Spalten, Kartenköpfe nur mit Titel und ⤢
+- „Stand“ nur mit Uhrzeit, Fußzeile ausgeblendet
+- Popups über die ganze Breite, Werte im Diagramm per Antippen, Messplan ohne Spalte „Quelle“
+
+![iPhone](Vorschau_iPhone.png)
+
 ## 3. Bedienung
 
 | Klick auf | Popup |
@@ -165,6 +179,7 @@ Datenmenge je Update und Archiv-Einträge pro Minute.
 
 | Version | Änderung |
 |---|---|
+| 1.1.0 | Kompakte Ansicht für das Handy (iPhone): alle Größen über einen Faktor skaliert (Formular „Größe auf dem Handy“), zwei Kennzahl-Karten nebeneinander, Kennzahlen als Liste, Popups mit kleineren Diagrammen |
 | 1.0.2 | Schrift wieder als Verweis auf `/user/fonts/` (wie KompressorMonitor) statt eingebettet: behebt den als Text angezeigten Schrift-Code, Kachel beim Öffnen ca. 60 KB statt ca. 470 KB; Abstand oben aus dem Formular gilt sofort |
 | 1.0.1 | Platz für Kachelname und ↗ der Visualisierung, eigener Titel optional; eigene Aufrufe nicht mehr in „Aktivste Skripte“; Skripttext lesbar benannt; „1 Kern“ statt „1 Kerne“ |
 | 1.0.0 | erste Version nach den Wünschen 0–3 |
